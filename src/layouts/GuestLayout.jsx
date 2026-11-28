@@ -5,6 +5,7 @@ import MachinesContext from "../context/MachinesContext";
 import MachinesGuide from "../pages/member/MachinesGuide";
 import Landing from "../pages/public/Landing";
 import Login from "../pages/public/Login";
+import Register from "../pages/public/Register";
 import NotFound from "../pages/public/NotFound";
 import HomePlans from "../pages/public/HomePlans";
 
@@ -22,6 +23,7 @@ const GuestLayout = () => {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
           <Route
             path="machines"
             element={

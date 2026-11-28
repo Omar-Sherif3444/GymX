@@ -7,8 +7,6 @@ import { landingTokens } from "../../components/theme.js";
 import { useLandingTheme } from "../../components/useLandingTheme.js";
 import { Display, Label, Wrap } from "../../components/ui.jsx";
 import { COMPARE_ROWS, FAQ, OFFERS, PLAN_TIERS } from "../../data/plansData.js";
-import Plans from '../member/Plans.jsx';
-
 const GRADIENT_BG =
     "bg-[linear-gradient(135deg,#ff7a1a_0%,#ff3d2e_55%,#e5214a_100%)]";
 
