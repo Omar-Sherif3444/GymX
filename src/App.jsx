@@ -4,18 +4,30 @@ import PrivateLayout from "./layouts/PrivateLayout";
 import GuestLayout from "./layouts/GuestLayout";
 import MemberLayout from "./layouts/MemberLayout";
 import AdminLayout from "./layouts/AdminLayout";
+import AuthProvider from "./context/AuthContext";
+import MachinesContext from "./context/MachinesContext";
 
 const App = () => {
   return (
     <main>
       <ThemeProvider>
-        <Routes>
-          <Route element={<PrivateLayout />}>
-            <Route path="/member/*" element={<MemberLayout />} />
-            <Route path="/admin/*" element={<AdminLayout />} />
-          </Route>
-          <Route path="/*" element={<GuestLayout />} />
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            <Route
+              path="/admin/*"
+              element={
+                <MachinesContext>
+                  <AdminLayout />
+                </MachinesContext>
+              }
+            />
+            <Route element={<PrivateLayout />}>
+              <Route path="/member/*" element={<MemberLayout />} />
+            </Route>
+            <Route path="/*" element={<GuestLayout />} />
+
+          </Routes>
+        </AuthProvider>
       </ThemeProvider>
     </main>
   );

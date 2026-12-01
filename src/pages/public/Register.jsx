@@ -1,10 +1,10 @@
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import AuthCard from "../../components/Authcard";
+import { useAuth } from "../../context/AuthContext";
 
 const Register = () => {
-    const navigate = useNavigate();
+    const { register, userLoading } = useAuth();
 
     const [user, setUser] = useState({
         name: "",
@@ -22,7 +22,7 @@ const Register = () => {
         });
     };
 
-    const handleRegister = (e) => {
+    const handleRegister = async (e) => {
         e.preventDefault();
         setError("");
 
@@ -36,7 +36,11 @@ const Register = () => {
             return;
         }
 
-        navigate("/member");
+        try {
+            await register(user);
+        } catch (err) {
+            setError(err.message || "Registration failed.");
+        }
     };
 
     return (
@@ -132,9 +136,10 @@ const Register = () => {
                 {/* Register button */}
                 <button
                     type="submit"
-                    className="bg-grad w-full h-[54px] rounded-[13px] text-white font-semibold transition hover:opacity-90"
+                    disabled={userLoading}
+                    className="bg-grad w-full h-[54px] rounded-[13px] text-white font-semibold transition hover:opacity-90 disabled:opacity-60"
                 >
-                    Create account
+                    {userLoading ? "Creating account..." : "Create account"}
                 </button>
             </form>
         </AuthCard>
