@@ -1,10 +1,10 @@
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import AuthCard from "../../components/Authcard";
+import { useAuth } from "../../context/AuthContext";
 
 const Login = () => {
-    const navigate = useNavigate();
+    const { login, userLoading } = useAuth();
 
     const [user, setUser] = useState({
         email: "",
@@ -20,7 +20,8 @@ const Login = () => {
         });
     };
 
-    const handleLogin = (e) => {
+    const handleLogin = async (e) => {
+
         e.preventDefault();
         setError("");
 
@@ -29,7 +30,11 @@ const Login = () => {
             return;
         }
 
-        navigate("/member");
+        try {
+            await login(user);
+        } catch (err) {
+            setError(err.message || "Login failed.");
+        }
     };
 
     return (
@@ -93,9 +98,10 @@ const Login = () => {
                 {/* Login button */}
                 <button
                     type="submit"
-                    className="bg-grad w-full h-[54px] rounded-[13px] text-white font-semibold transition hover:opacity-90"
+                    disabled={userLoading}
+                    className="bg-grad w-full h-[54px] rounded-[13px] text-white font-semibold transition hover:opacity-90 disabled:opacity-60"
                 >
-                    Log in
+                    {userLoading ? "Logging in..." : "Log in"}
                 </button>
             </form>
         </AuthCard>
