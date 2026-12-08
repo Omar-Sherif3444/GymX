@@ -1,7 +1,7 @@
 import EditButton from "./EditButton";
 import DeleteButton from "./DeleteButton";
 
-const AdminMachinesTable = ({ machines = [] }) => {
+const AdminMachinesTable = ({ machines = [], onEdit, onDelete }) => {
   return (
     <div className="w-full overflow-hidden rounded-xl border border-(--gym-line) bg-(--gym-card)">
       {/* Table Header */}
@@ -103,8 +103,9 @@ const AdminMachinesTable = ({ machines = [] }) => {
                 {/* Actions */}
                 <td className="px-5 py-5">
                   <div className="flex items-center gap-2">
-                    <EditButton />
-                    <DeleteButton />
+                    <EditButton onClick={() => onEdit(machine)} />
+
+                    <DeleteButton onClick={() => onDelete(machine.id)} />
                   </div>
                 </td>
               </tr>

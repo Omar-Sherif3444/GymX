@@ -3,14 +3,57 @@ import { useMachinesData } from "../../context/MachinesContext";
 import MachineSearch from "../member/machines/MachineSearch";
 import { machineFilters } from "../../context/machineData";
 import AddButton from "./machines/AddButton";
-import MachinesCardSkeleton from "../../components/MachinesCardSkeleton";
 import AdminMachinesTable from "./machines/AdminMachinesTable";
 import AdminMachinesTableSkeleton from "./machines/AdminMachinesTableSkeleton";
+import MachineForm from "./machines/MachineForm";
 
 const MachinesManaging = () => {
   const [activeFilter, setActiveFilter] = useState("all");
 
-  const { machines = [], machinesLoading, machinesError } = useMachinesData();
+  // Form states
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [selectedMachine, setSelectedMachine] = useState(null);
+
+  const {
+    machines = [],
+    machinesLoading,
+    machinesError,
+    deleteMachine,
+  } = useMachinesData();
+
+  // Open form for adding a machine
+  const handleAdd = () => {
+    setSelectedMachine(null);
+    setIsFormOpen(true);
+  };
+
+  // Open form for editing a machine
+  const handleEdit = (machine) => {
+    setSelectedMachine(machine);
+    setIsFormOpen(true);
+  };
+
+  // Close form
+  const handleCloseForm = () => {
+    setIsFormOpen(false);
+    setSelectedMachine(null);
+  };
+
+  // Delete machine
+  const handleDelete = async (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this machine?",
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await deleteMachine(id);
+    } catch (error) {
+      console.error("Delete failed:", error);
+      alert(error.message || "Failed to delete machine");
+    }
+  };
 
   // Find the selected filter
   const filter = machineFilters.find((item) => item.value === activeFilter);
@@ -51,7 +94,7 @@ const MachinesManaging = () => {
         </div>
 
         <div className="shrink-0">
-          <AddButton />
+          <AddButton onClick={handleAdd} />
         </div>
       </div>
 
@@ -124,9 +167,18 @@ const MachinesManaging = () => {
             </p>
           </div>
         ) : (
-          <AdminMachinesTable machines={filteredMachines} />
+          <AdminMachinesTable
+            machines={filteredMachines}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+          />
         )}
       </div>
+
+      {/* Add / Edit Machine Form */}
+      {isFormOpen && (
+        <MachineForm machine={selectedMachine} onClose={handleCloseForm} />
+      )}
     </section>
   );
 };
