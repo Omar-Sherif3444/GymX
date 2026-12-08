@@ -1,47 +1,55 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState } from "react";
 import { machinesData } from "./machineData";
 
 const MachineDataContext = createContext(null);
 
 const MachinesContext = ({ children }) => {
-  const [machines, setMachine] = useState(machinesData);
-  const [machinesError, setMachineError] = useState(null);
-  const [machinesLoading, setMachineLoading] = useState(false);
+  const [machines, setMachines] = useState(machinesData);
+  const [machinesError, setMachinesError] = useState(null);
+  const [machinesLoading] = useState(false);
 
-  // const fetchMachines = async () => {
-  //   setMachineLoading(true);
-  //   setMachineError(null);
+  // Add a machine
+  const addMachine = async (machineData) => {
+    const newMachine = {
+      ...Object.fromEntries(machineData.entries()),
+      id: Number(machineData.get("id")),
+    };
 
-  //   try {
-  //     const response = await fetch("");
+    setMachines((prev) => [...prev, newMachine]);
+    return newMachine;
+  };
 
-  //     if (!response.ok) {
-  //       throw new Error("Failed to fetch machines");
-  //     }
+  // Edit a machine
+  const editMachine = async (id, updatedData) => {
+    const updatedMachine = {
+      ...Object.fromEntries(updatedData.entries()),
+      id: Number(id),
+    };
 
-  //     const data = await response.json();
+    setMachines((prev) =>
+      prev.map((machine) =>
+        machine.id === Number(id) ? { ...machine, ...updatedMachine } : machine,
+      ),
+    );
 
-  //     setMachine(data);
-  //   } catch (err) {
-  //     setMachineError(err.message);
-  //     console.log(err);
-  //   } finally {
-  //     setMachineLoading(false);
-  //   }
-  // };
+    return updatedMachine;
+  };
 
-  // useEffect(() => {
-  //   fetchMachines();
-  // }, []);
+  // Delete a machine
+  const deleteMachine = async (id) => {
+    setMachines((prev) => prev.filter((machine) => machine.id !== Number(id)));
+  };
 
   return (
     <MachineDataContext.Provider
       value={{
         machines,
-        setMachine,
+        setMachines,
         machinesError,
         machinesLoading,
-        // fetchMachines,
+        addMachine,
+        editMachine,
+        deleteMachine,
       }}
     >
       {children}
