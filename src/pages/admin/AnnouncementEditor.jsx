@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
-import { useAnnouncementsData } from "../../context/AnnouncementsContext";
+import {
+  useAnnouncementsData,
+  API,
+  toAnnouncement,
+} from "../../context/AnnouncementsContext";
 import { announcementAudiences } from "../../context/announcementsData";
 import AnnouncementPreview from "./announcements/AnnouncementPreview";
 
@@ -33,18 +37,19 @@ const Field = ({ label, error, children }) => (
 const AnnouncementEditor = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { announcements, setAnnouncements } = useAnnouncementsData();
+  const { announcements, setAnnouncements, announcementsLoading } =
+    useAnnouncementsData();
 
-  const existing = id ? announcements.find((a) => a.id === Number(id)) : null;
+  const existing = id ? announcements.find((a) => a.id === id) : null;
 
-  const [initial] = useState(() =>
-    existing
+  const toForm = (a) =>
+    a
       ? {
-          title: existing.title,
-          message: existing.message || "",
-          audience: existing.audience,
-          publishDate: toInputDate(existing.publishDate),
-          expiry: toInputDate(existing.expiry),
+          title: a.title,
+          message: a.message || "",
+          audience: a.audience,
+          publishDate: toInputDate(a.publishDate),
+          expiry: toInputDate(a.expiry),
         }
       : {
           title: "",
@@ -52,10 +57,21 @@ const AnnouncementEditor = () => {
           audience: announcementAudiences[0],
           publishDate: toInputDate(new Date().toDateString()),
           expiry: "",
-        },
-  );
+        };
+
+  const [initial, setInitial] = useState(() => toForm(existing));
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState({});
+
+  const [formFor, setFormFor] = useState(existing?.id);
+  if (existing && formFor !== existing.id) {
+    const loaded = toForm(existing);
+    setFormFor(existing.id);
+    setInitial(loaded);
+    setForm(loaded);
+  }
+
+  if (id && announcementsLoading) return null;
 
   if (id && !existing) {
     return (
@@ -85,29 +101,39 @@ const AnnouncementEditor = () => {
 
   const save = (status) => {
     if (!validate()) return;
-    const record = {
+    const body = {
       title: form.title.trim(),
       message: form.message.trim(),
       audience: form.audience,
-      publishDate: fromInputDate(form.publishDate),
-      expiry: form.expiry ? fromInputDate(form.expiry) : "—",
+      publishDate: form.publishDate,
+      expiryDate: form.expiry || null,
       status,
     };
 
-    if (existing) {
-      setAnnouncements(
-        announcements.map((a) =>
-          a.id === existing.id ? { ...a, ...record } : a,
-        ),
+    fetch(
+      existing
+        ? `${API}/api/announcements/${existing.id}`
+        : `${API}/api/announcements`,
+      {
+        method: existing ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      },
+    )
+      .then((res) => res.json())
+      .then((json) => {
+        if (!json.data) throw new Error(json.message);
+        const saved = toAnnouncement(json.data);
+        setAnnouncements(
+          existing
+            ? announcements.map((a) => (a.id === saved.id ? saved : a))
+            : [saved, ...announcements],
+        );
+        navigate("/admin/announcements");
+      })
+      .catch((err) =>
+        window.alert(err.message || "Couldn't save the announcement."),
       );
-    } else {
-      const nextId = Math.max(0, ...announcements.map((a) => a.id)) + 1;
-      setAnnouncements([
-        { id: nextId, author: "Admin", ...record },
-        ...announcements,
-      ]);
-    }
-    navigate("/admin/announcements");
   };
 
   return (
