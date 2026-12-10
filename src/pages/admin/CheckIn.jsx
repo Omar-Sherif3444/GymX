@@ -9,7 +9,11 @@ import RecentCheckIns from "./checkin/RecentCheckIns";
 const inputClass =
   "h-12 w-full rounded-md border border-(--gym-line) bg-(--gym-card) px-4 text-sm text-(--gym-text) outline-none focus:border-[#FF542E]";
 
-const now = () => new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+const now = () =>
+  new Date().toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
 const CheckIn = () => {
   const { checkIns, setCheckIns } = useCheckInsData();
@@ -17,27 +21,50 @@ const CheckIn = () => {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
   const [reason, setReason] = useState("");
-  const [result, setResult] = useState({ state: "ready", message: "Scan a member QR code or check in manually." });
+  const [result, setResult] = useState({
+    state: "ready",
+    message: "Scan a member QR code or check in manually.",
+  });
 
-  const insideIds = checkIns.filter((c) => c.status === "Success").map((c) => c.memberId);
+  const insideIds = checkIns
+    .filter((c) => c.status === "Success" && !c.checkedOut)
+    .map((c) => c.memberId);
 
-  // Shared by QR scan and manual check-in.
   const checkIn = (member, method, note = "") => {
     let status = "Success";
     let state = "success";
     let message = `${member?.name} · ${member?.plan} plan`;
 
     if (!member) {
-      [status, state, message] = ["Invalid", "invalid", "This code doesn't match any member."];
+      [status, state, message] = [
+        "Invalid",
+        "invalid",
+        "This code doesn't match any member.",
+      ];
     } else if (member.status === "Expired") {
-      [status, state, message] = ["Expired", "expired", `${member.name}'s membership has expired. Renew before entry.`];
+      [status, state, message] = [
+        "Expired",
+        "expired",
+        `${member.name}'s membership has expired. Renew before entry.`,
+      ];
     } else if (insideIds.includes(member.id)) {
-      setResult({ state: "invalid", message: `${member.name} is already checked in.` });
+      setResult({
+        state: "invalid",
+        message: `${member.name} is already checked in.`,
+      });
       return;
     }
 
     setCheckIns([
-      { id: Date.now(), memberId: member?.id ?? null, name: member?.name ?? "Unknown code", time: now(), method, status, note },
+      {
+        id: Date.now(),
+        memberId: member?.id ?? null,
+        name: member?.name ?? "Unknown code",
+        time: now(),
+        method,
+        status,
+        note,
+      },
       ...checkIns,
     ]);
     setResult({ state, message });
@@ -46,7 +73,12 @@ const CheckIn = () => {
   const handleScan = (e) => {
     e.preventDefault();
     if (!code.trim()) return;
-    checkIn(checkInMembers.find((m) => m.code.toLowerCase() === code.trim().toLowerCase()), "QR");
+    checkIn(
+      checkInMembers.find(
+        (m) => m.code.toLowerCase() === code.trim().toLowerCase(),
+      ),
+      "QR",
+    );
     setCode("");
   };
 
@@ -61,17 +93,26 @@ const CheckIn = () => {
 
   const text = search.toLowerCase();
   const matches = text
-    ? checkInMembers.filter((m) => m.name.toLowerCase().includes(text) || m.phone.replace(/\s/g, "").includes(text.replace(/\s/g, "")))
+    ? checkInMembers.filter(
+        (m) =>
+          m.name.toLowerCase().includes(text) ||
+          m.phone.replace(/\s/g, "").includes(text.replace(/\s/g, "")),
+      )
     : [];
 
   return (
     <div className="md:p-8">
-      <h1 className="mb-6 font-[Anton] text-3xl uppercase sm:text-4xl">Check-in</h1>
+      <h1 className="mb-6 font-[Anton] text-3xl uppercase sm:text-4xl">
+        Check-in
+      </h1>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           {/* Scanner */}
-          <form onSubmit={handleScan} className="rounded-md border border-(--gym-line) bg-(--gym-card) p-4">
+          <form
+            onSubmit={handleScan}
+            className="rounded-md border border-(--gym-line) bg-(--gym-card) p-4"
+          >
             <div className="mx-auto mb-4 flex aspect-square w-full max-w-64 items-center justify-center rounded-md border-2 border-dashed border-[#FF542E]/60 bg-(--gym-surface)">
               <LuScanLine className="text-6xl text-[#FF542E]" />
             </div>
@@ -89,10 +130,13 @@ const CheckIn = () => {
           </form>
 
           <ScanResult result={result} />
-
-          {/* Manual check-in */}
-          <form onSubmit={handleManual} className="space-y-3 rounded-md border border-(--gym-line) bg-(--gym-card) p-4">
-            <p className="text-xs font-semibold uppercase text-(--gym-label)">Manual check-in</p>
+          <form
+            onSubmit={handleManual}
+            className="space-y-3 rounded-md border border-(--gym-line) bg-(--gym-card) p-4"
+          >
+            <p className="text-xs font-semibold uppercase text-(--gym-label)">
+              Manual check-in
+            </p>
             <div className="relative">
               <input
                 value={selected ? selected.name : search}
