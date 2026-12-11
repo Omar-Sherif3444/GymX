@@ -1,9 +1,8 @@
 import { Navigate, Outlet } from "react-router-dom";
-import MachinesContext from "../context/MachinesContext";
-import { useAuth } from "../context/AuthContext";
+import { useAuth, homeFor } from "../context/AuthContext";
 
-const PrivateLayout = () => {
-  const { conn, userLoading } = useAuth();
+const PrivateLayout = ({ roles }) => {
+  const { user, conn, userLoading } = useAuth();
 
   if (userLoading) {
     return (
@@ -13,8 +12,10 @@ const PrivateLayout = () => {
     );
   }
 
-  if (!conn) {
-    return <Navigate to="/login" replace />;
+  if (!conn) return <Navigate to="/login" replace />;
+
+  if (roles && !roles.includes(user.role)) {
+    return <Navigate to={homeFor(user.role)} replace />;
   }
 
   return <Outlet />;
