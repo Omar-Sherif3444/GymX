@@ -12,6 +12,7 @@ export const toStaffMember = (s) => ({
   permissions: "—",
   status: s.isActive ? "Active" : "Inactive",
   lastActive: "—",
+  photo: s.photo?.url,
 });
 
 const StaffDataContext = createContext();
