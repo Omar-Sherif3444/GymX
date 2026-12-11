@@ -13,14 +13,12 @@ const MachinesManaging = () => {
   // Form states
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedMachine, setSelectedMachine] = useState(null);
-
   const {
     machines = [],
     machinesLoading,
     machinesError,
     deleteMachine,
   } = useMachinesData();
-
   // Open form for adding a machine
   const handleAdd = () => {
     setSelectedMachine(null);
@@ -58,7 +56,7 @@ const MachinesManaging = () => {
   // Find the selected filter
   const filter = machineFilters.find((item) => item.value === activeFilter);
 
-  // Filter machines based on selected category
+  // Filter machines
   const filteredMachines = machines.filter((machine) => {
     if (!filter || filter.type === "all") return true;
 
@@ -100,12 +98,10 @@ const MachinesManaging = () => {
 
       {/* Search & Filter Toolbar */}
       <div className="mb-6 grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-(--gym-line) bg-(--gym-card) p-4 lg:grid-cols-[minmax(0,1fr)_220px] lg:items-center">
-        {/* Search */}
         <div className="min-w-0">
           <MachineSearch />
         </div>
 
-        {/* Category Filter */}
         <div className="flex min-w-0 flex-col gap-2">
           <label
             htmlFor="machine-category"

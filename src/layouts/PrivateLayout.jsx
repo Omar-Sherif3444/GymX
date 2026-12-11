@@ -17,12 +17,7 @@ const PrivateLayout = () => {
     return <Navigate to="/login" replace />;
   }
 
-  return (
-    <MachinesContext>
-      <Outlet />
-    </MachinesContext>
-  );
+  return <Outlet />;
 };
 
 export default PrivateLayout;
-

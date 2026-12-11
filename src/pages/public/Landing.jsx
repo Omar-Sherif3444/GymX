@@ -27,7 +27,6 @@ export default function LandingPage() {
 
   return (
     <>
-      <Navbar />
       <Hero ref={register("top")} />
 
       <HowItWorks ref={register("how")} />
@@ -36,7 +35,6 @@ export default function LandingPage() {
       <Challenges ref={register("challenges")} />
       <About ref={register("about")} />
       <CtaBanner />
-      <Footer />
     </>
   );
 }
