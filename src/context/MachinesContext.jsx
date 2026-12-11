@@ -5,7 +5,7 @@ import { machinesData } from "./machineData";
 const MachineDataContext = createContext(null);
 
 const MachinesContext = ({ children }) => {
-  const [machines, setMachines] = useState(machinesData);
+  const [machines, setMachines] = useState([]);
   const [machinesError, setMachinesError] = useState(null);
   const [machinesLoading, setMachinesLoading] = useState(false);
 
@@ -38,7 +38,7 @@ const MachinesContext = ({ children }) => {
   };
 
   // GET SINGLE MACHINE
-  const getSingleMachines = (id) => {
+  const getSingleMachine = (id) => {
     return fetch(`${api}/machines/data/${id}`).then((response) => {
       if (!response.ok) {
         throw new Error("Failed to fetch machine");
@@ -62,6 +62,9 @@ const MachinesContext = ({ children }) => {
       .then((result) => {
         setMachines((prev) => [...prev, result.data]);
         return result;
+      })
+      .catch((error) => {
+        setMachinesError(error.message);
       });
   };
 
@@ -80,10 +83,15 @@ const MachinesContext = ({ children }) => {
       })
       .then((result) => {
         setMachines((prev) =>
-          prev.map((machine) => (machine.id === id ? result.data : machine)),
+          prev.map((machine) =>
+            machine.id === Number(id) ? result.data : machine,
+          ),
         );
 
         return result;
+      })
+      .catch((error) => {
+        setMachinesError(error.message);
       });
   };
 
@@ -100,9 +108,14 @@ const MachinesContext = ({ children }) => {
         return response.json();
       })
       .then((result) => {
-        setMachines((prev) => prev.filter((machine) => machine.id !== id));
+        setMachines((prev) =>
+          prev.filter((machine) => String(machine.id) !== String(id)),
+        );
 
         return result;
+      })
+      .catch((error) => {
+        setMachinesError(error.message);
       });
   };
 
@@ -121,7 +134,7 @@ const MachinesContext = ({ children }) => {
         machinesError,
         machinesLoading,
         getAllMachines,
-        getSingleMachines,
+        getSingleMachine,
         addMachine,
         editMachine,
         deleteMachine,

@@ -14,11 +14,11 @@ const App = () => {
         <AuthProvider>
           <MachinesContext>
             <Routes>
+              <Route path="/*" element={<GuestLayout />} />
               <Route element={<PrivateLayout />}>
                 <Route path="/member/*" element={<MemberLayout />} />{" "}
               </Route>
               <Route path="/admin/*" element={<AdminLayout />} />
-              <Route path="/*" element={<GuestLayout />} />
             </Routes>
           </MachinesContext>
         </AuthProvider>
