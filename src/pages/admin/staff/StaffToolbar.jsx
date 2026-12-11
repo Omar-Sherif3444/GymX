@@ -1,9 +1,10 @@
 import { IoMdSearch } from "react-icons/io";
 import { FiPlus } from "react-icons/fi";
 
-const roles = ["All", "Manager", "Trainer", "Reception"];
+export const staffRoles = ["Manager", "Trainer", "Reception"];
+const roles = ["All", ...staffRoles];
 
-const StaffToolbar = ({ search, setSearch, role, setRole }) => {
+const StaffToolbar = ({ search, setSearch, role, setRole, onAdd }) => {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row">
       <div className="relative flex-1">
@@ -27,7 +28,11 @@ const StaffToolbar = ({ search, setSearch, role, setRole }) => {
         ))}
       </select>
 
-      <button className="flex h-12 items-center justify-center gap-2 rounded-md bg-[#FF542E] px-6 text-sm font-semibold text-white hover:opacity-90">
+      <button
+        type="button"
+        onClick={onAdd}
+        className="flex h-12 items-center justify-center gap-2 rounded-md bg-[#FF542E] px-6 text-sm font-semibold text-white hover:opacity-90"
+      >
         <FiPlus /> Add staff
       </button>
     </div>

@@ -3,11 +3,12 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
 import {
   useAnnouncementsData,
-  API,
+  apiRequest,
   toAnnouncement,
 } from "../../context/AnnouncementsContext";
 import { announcementAudiences } from "../../context/announcementsData";
 import AnnouncementPreview from "./announcements/AnnouncementPreview";
+import LoadState from "./members/LoadState";
 
 const toInputDate = (text) => {
   const d = new Date(text);
@@ -37,8 +38,13 @@ const Field = ({ label, error, children }) => (
 const AnnouncementEditor = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { announcements, setAnnouncements, announcementsLoading } =
-    useAnnouncementsData();
+  const {
+    announcements,
+    setAnnouncements,
+    announcementsLoading,
+    announcementsError,
+    retryAnnouncements,
+  } = useAnnouncementsData();
 
   const existing = id ? announcements.find((a) => a.id === id) : null;
 
@@ -62,6 +68,8 @@ const AnnouncementEditor = () => {
   const [initial, setInitial] = useState(() => toForm(existing));
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState({});
+  const [saveError, setSaveError] = useState("");
+  const [saving, setSaving] = useState(null);
 
   const [formFor, setFormFor] = useState(existing?.id);
   if (existing && formFor !== existing.id) {
@@ -71,7 +79,20 @@ const AnnouncementEditor = () => {
     setForm(loaded);
   }
 
-  if (id && announcementsLoading) return null;
+  if (id && !existing && (announcementsLoading || announcementsError)) {
+    return (
+      <div className="md:p-8">
+        <LoadState
+          error={
+            announcementsLoading
+              ? null
+              : `Couldn't load the announcement: ${announcementsError}`
+          }
+          onRetry={retryAnnouncements}
+        />
+      </div>
+    );
+  }
 
   if (id && !existing) {
     return (
@@ -88,52 +109,59 @@ const AnnouncementEditor = () => {
   const update = (field) => (e) =>
     setForm({ ...form, [field]: e.target.value });
 
-  const validate = () => {
+  const validate = (status) => {
     const next = {};
     if (!form.title.trim()) next.title = "Title is required.";
     if (!form.message.trim()) next.message = "Message is required.";
     if (!form.publishDate) next.publishDate = "Publish date is required.";
-    if (form.expiry && form.expiry < form.publishDate)
+    if (form.expiry && form.expiry <= form.publishDate)
       next.expiry = "Expiry must be after the publish date.";
+    else if (
+      status === "Published" &&
+      form.expiry &&
+      form.expiry <= toInputDate(new Date().toDateString())
+    )
+      next.expiry = "Expiry must be after today to publish.";
     setErrors(next);
     return Object.keys(next).length === 0;
   };
 
-  const save = (status) => {
-    if (!validate()) return;
-    const body = {
-      title: form.title.trim(),
-      message: form.message.trim(),
-      audience: form.audience,
-      publishDate: form.publishDate,
-      expiryDate: form.expiry || null,
-      status,
-    };
+  const save = async (status) => {
+    setSaveError("");
+    if (!validate(status)) return;
 
-    fetch(
-      existing
-        ? `${API}/api/announcements/${existing.id}`
-        : `${API}/api/announcements`,
-      {
-        method: existing ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      },
-    )
-      .then((res) => res.json())
-      .then((json) => {
-        if (!json.data) throw new Error(json.message);
-        const saved = toAnnouncement(json.data);
-        setAnnouncements(
-          existing
-            ? announcements.map((a) => (a.id === saved.id ? saved : a))
-            : [saved, ...announcements],
-        );
-        navigate("/admin/announcements");
-      })
-      .catch((err) =>
-        window.alert(err.message || "Couldn't save the announcement."),
+    setSaving(status);
+    try {
+      const { data } = await apiRequest(
+        existing ? `/api/announcements/${existing.id}` : "/api/announcements",
+        {
+          method: existing ? "PATCH" : "POST",
+          body: {
+            title: form.title.trim(),
+            message: form.message.trim(),
+            audience: form.audience,
+            publishDate: form.publishDate,
+            expiryDate: form.expiry || null,
+            status,
+          },
+        },
       );
+      const saved = toAnnouncement(data);
+      setAnnouncements((current) =>
+        existing
+          ? current.map((a) => (a.id === saved.id ? saved : a))
+          : [saved, ...current],
+      );
+      navigate("/admin/announcements");
+    } catch (err) {
+      // BLOCKED: the API requires `publishedBy` for new announcements, and the frontend has no real user id to send.
+      setSaveError(
+        err.message.includes("publishedBy")
+          ? "New announcements can't be saved yet: the server requires the publisher's account (publishedBy), which isn't connected. Nothing was saved, and your text is still here."
+          : `Couldn't save the announcement: ${err.message}`,
+      );
+      setSaving(null);
+    }
   };
 
   return (
@@ -160,7 +188,7 @@ const AnnouncementEditor = () => {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="space-y-4">
+        <fieldset disabled={Boolean(saving)} className="min-w-0 space-y-4">
           <Field label="Title" error={errors.title}>
             <input
               value={form.title}
@@ -211,23 +239,32 @@ const AnnouncementEditor = () => {
             </Field>
           </div>
 
+          {saveError && (
+            <p
+              role="alert"
+              className="rounded-md bg-red-500/10 p-3 text-sm text-red-500"
+            >
+              {saveError}
+            </p>
+          )}
+
           <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={() => save("Draft")}
-              className="h-12 rounded-md border border-(--gym-line) px-6 text-sm font-semibold hover:border-[#FF542E]"
+              className="h-12 rounded-md border border-(--gym-line) px-6 text-sm font-semibold hover:border-[#FF542E] disabled:opacity-50"
             >
-              Save draft
+              {saving === "Draft" ? "Saving…" : "Save draft"}
             </button>
             <button
               type="button"
               onClick={() => save("Published")}
-              className="h-12 rounded-md bg-[#FF542E] px-6 text-sm font-semibold text-white hover:opacity-90"
+              className="h-12 rounded-md bg-[#FF542E] px-6 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
             >
-              Publish
+              {saving === "Published" ? "Publishing…" : "Publish"}
             </button>
           </div>
-        </div>
+        </fieldset>
 
         <div className="lg:sticky lg:top-6 lg:self-start">
           <AnnouncementPreview
