@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { FiSun } from "react-icons/fi";
 import { useTheme } from "../../context/ThemeContext";
 import QrPreview from "../admin/members/QrPreview";
-import { memberData } from "./member profile/memberData";
+import { apiFetch } from "../../api/api";
 
 // TEMPORARY sample data. Replace it with your real member, gym and plan values.
 const PASS = {
@@ -23,7 +23,18 @@ const corner = "absolute size-5.5 border-orange";
 
 const MemberPass = () => {
   const { lightMode } = useTheme();
-  const { id, name } = memberData.profile;
+  const [pass, setPass] = useState(null);
+const [passError, setPassError] = useState("");
+
+useEffect(() => {
+  let cancelled = false;
+  apiFetch("/api/member/pass")
+    .then((data) => !cancelled && setPass(data))
+    .catch((err) => !cancelled && setPassError(err.message));
+  return () => {
+    cancelled = true;
+  };
+}, []);
 
   // One tick per second. The countdown and the code version are both worked out from it.
   const [elapsed, setElapsed] = useState(0);
@@ -34,8 +45,17 @@ const MemberPass = () => {
   }, []);
 
   const secondsLeft = REFRESH_SECONDS - (elapsed % REFRESH_SECONDS);
-  const codeVersion = Math.floor(elapsed / REFRESH_SECONDS);
+if (passError || !pass) {
+  return (
+    <section className="mx-auto flex w-full max-w-md justify-center px-4 pb-16 pt-14 text-center">
+      <p className={passError ? "text-red-500" : "text-(--gym-subtext)"}>
+        {passError || "Loading your pass..."}
+      </p>
+    </section>
+  );
+}
 
+const { name, qrPayload } = pass;
   const active = PASS.daysLeft > 0;
   const progress = Math.min(100, Math.round((PASS.daysLeft / PASS.totalDays) * 100));
 
@@ -80,7 +100,7 @@ const MemberPass = () => {
           <span className={`${corner} bottom-0 right-0 rounded-br-[10px] border-b-[3px] border-r-[3px]`} />
 
           <div className="w-52 [&>div]:w-full [&>div]:rounded-2xl [&>div]:bg-[#f4efea] [&>div]:p-3.5">
-            <QrPreview value={`${id}-${codeVersion}`} />
+          <QrPreview value={qrPayload} />
           </div>
         </div>
 
