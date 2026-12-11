@@ -32,20 +32,6 @@ Instead of being just an informational website, GymX aims to provide a complete 
 - Provide instructions for correct equipment usage.
 - Explore different techniques and exercises.
 
-### 🎮 Gamification & Rewards
-
-- Earn tokens by completing activities.
-- Participate in fitness challenges.
-- Introduce mini-games and side quests.
-- Reward members for their participation and achievements.
-
-### 🤝 Private Gym Community
-
-- Interact with other gym members.
-- Share fitness achievements.
-- Participate in community challenges.
-- Post fitness-related content.
-
 ### ⚙️ Gym Customization
 
 - Customize the platform for each gym.
