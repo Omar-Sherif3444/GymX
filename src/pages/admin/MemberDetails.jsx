@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
-import { getMember, getPlan, getStatus, daysBetween, formatDate, todayISO } from "./members/membersApi";
+import {
+  getMember,
+  getPlan,
+  getStatus,
+  daysBetween,
+  formatDate,
+  todayISO,
+} from "./members/membersApi";
 import MemberProfileHeader from "./members/MemberProfileHeader";
 import InfoCard from "./members/InfoCard";
 import PaymentHistory from "./members/PaymentHistory";
@@ -42,17 +49,24 @@ const MemberDetails = () => {
   };
   const closeToast = useCallback(() => setToast(""), []);
 
-  const age = member && Math.floor(daysBetween(member.dateOfBirth, todayISO()) / 365.25);
+  const age =
+    member && Math.floor(daysBetween(member.dateOfBirth, todayISO()) / 365.25);
 
   return (
     <div className="p-8">
-      <Link to="/admin/members" className="mb-4 inline-flex items-center gap-2 text-sm text-(--gym-subtext) hover:text-[#FF542E]">
+      <Link
+        to="/admin/members"
+        className="mb-4 inline-flex items-center gap-2 text-sm text-(--gym-subtext) hover:text-[#FF542E]"
+      >
         <FiArrowLeft /> Back to members
       </Link>
 
       {!member ? (
         <LoadState error={error} onRetry={retry}>
-          <Link to="/admin/members" className="text-sm font-semibold text-[#FF542E] hover:underline">
+          <Link
+            to="/admin/members"
+            className="text-sm font-semibold text-[#FF542E] hover:underline"
+          >
             Go to the members directory
           </Link>
         </LoadState>
@@ -79,7 +93,11 @@ const MemberDetails = () => {
                 ["Start date", formatDate(member.startDate)],
                 ["End date", formatDate(member.endDate)],
                 ["Member since", formatDate(member.joinDate)],
-                member.frozenUntil && member.frozenUntil > todayISO() && ["Frozen until", formatDate(member.frozenUntil)],
+                member.frozenUntil &&
+                  member.frozenUntil > todayISO() && [
+                    "Frozen until",
+                    formatDate(member.frozenUntil),
+                  ],
               ]}
             />
           </div>
@@ -89,7 +107,14 @@ const MemberDetails = () => {
         </div>
       )}
 
-      {action && <MemberActionDialog action={action} member={member} onClose={() => setAction(null)} onDone={handleDone} />}
+      {action && (
+        <MemberActionDialog
+          action={action}
+          member={member}
+          onClose={() => setAction(null)}
+          onDone={handleDone}
+        />
+      )}
       <Toast message={toast} onClose={closeToast} />
     </div>
   );

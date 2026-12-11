@@ -1,12 +1,25 @@
 import { Link } from "react-router-dom";
+import { FiTrash2 } from "react-icons/fi";
 
-const headers = ["Title", "Audience", "Author", "Publish date", "Expiry", "Status"];
+const headers = ["Title", "Audience", "Author", "Publish date", "Expiry", "Status", "Actions"];
 
-const AnnouncementsTable = ({ announcements }) => {
+const DeleteButton = ({ announcement, onDelete }) => (
+  <button
+    type="button"
+    onClick={() => onDelete(announcement)}
+    aria-label={`Delete ${announcement.title}`}
+    title="Delete"
+    className="text-base text-(--gym-subtext) hover:text-red-500"
+  >
+    <FiTrash2 />
+  </button>
+);
+
+const AnnouncementsTable = ({ announcements, emptyText, onDelete }) => {
   if (announcements.length === 0) {
     return (
       <div className="rounded-md border border-(--gym-line) bg-(--gym-card) p-12 text-center text-(--gym-subtext)">
-        No announcements yet.
+        {emptyText}
       </div>
     );
   }
@@ -25,9 +38,10 @@ const AnnouncementsTable = ({ announcements }) => {
           <div className="mt-1 text-xs text-(--gym-subtext)">
             {a.audience} · {a.author}
           </div>
-          <div className="mt-3 flex justify-between border-t border-(--gym-line) pt-3 text-xs text-(--gym-subtext)">
+          <div className="mt-3 flex items-center justify-between gap-3 border-t border-(--gym-line) pt-3 text-xs text-(--gym-subtext)">
             <span>Published: {a.publishDate}</span>
             <span>Expires: {a.expiry}</span>
+            <DeleteButton announcement={a} onDelete={onDelete} />
           </div>
         </div>
       ))}
@@ -54,6 +68,9 @@ const AnnouncementsTable = ({ announcements }) => {
               <td className="p-4 text-(--gym-subtext)">{a.publishDate}</td>
               <td className="p-4 text-(--gym-subtext)">{a.expiry}</td>
               <td className="p-4">{a.status}</td>
+              <td className="p-4">
+                <DeleteButton announcement={a} onDelete={onDelete} />
+              </td>
             </tr>
           ))}
         </tbody>
