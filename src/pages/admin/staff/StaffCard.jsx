@@ -1,6 +1,6 @@
-import { FiEdit2, FiTrash2 } from "react-icons/fi";
+import { FiEdit2, FiPower, FiTrash2 } from "react-icons/fi";
 
-const StaffCard = ({ member }) => {
+const StaffCard = ({ member, toggling, onEdit, onToggle, onDelete }) => {
   const isActive = member.status === "Active";
 
   return (
@@ -33,8 +33,22 @@ const StaffCard = ({ member }) => {
       <div className="mt-3 flex items-center justify-between border-t border-(--gym-line) pt-3">
         <span className="text-xs text-(--gym-subtext)">Last active: {member.lastActive}</span>
         <div className="flex gap-4 text-base text-(--gym-subtext)">
-          <button className="hover:text-[#FF542E]"><FiEdit2 /></button>
-          <button className="hover:text-red-500"><FiTrash2 /></button>
+          <button type="button" onClick={() => onEdit(member)} aria-label={`Edit ${member.name}`} title="Edit" className="hover:text-[#FF542E]">
+            <FiEdit2 />
+          </button>
+          <button
+            type="button"
+            onClick={() => onToggle(member)}
+            disabled={toggling}
+            aria-label={`${isActive ? "Deactivate" : "Activate"} ${member.name}`}
+            title={isActive ? "Deactivate" : "Activate"}
+            className={`disabled:opacity-40 ${isActive ? "hover:text-amber-500" : "hover:text-green-500"}`}
+          >
+            <FiPower />
+          </button>
+          <button type="button" onClick={() => onDelete(member)} aria-label={`Delete ${member.name}`} title="Delete" className="hover:text-red-500">
+            <FiTrash2 />
+          </button>
         </div>
       </div>
     </div>

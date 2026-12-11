@@ -3,7 +3,7 @@ import StaffCard from "./StaffCard";
 
 const headers = ["Name", "Role", "Contact", "Permissions", "Status", "Last active", "Actions"];
 
-const StaffTable = ({ staff }) => {
+const StaffTable = ({ staff, togglingId, onEdit, onToggle, onDelete }) => {
   if (staff.length === 0) {
     return (
       <div className="rounded-md border border-(--gym-line) bg-(--gym-card) p-12 text-center text-(--gym-subtext)">
@@ -12,11 +12,19 @@ const StaffTable = ({ staff }) => {
     );
   }
 
+  const rowProps = (member) => ({
+    member,
+    toggling: togglingId === member.id,
+    onEdit,
+    onToggle,
+    onDelete,
+  });
+
   return (
     <>
     <div className="flex flex-col gap-3 md:hidden">
       {staff.map((member) => (
-        <StaffCard key={member.id} member={member} />
+        <StaffCard key={member.id} {...rowProps(member)} />
       ))}
     </div>
     <div className="hidden overflow-x-auto rounded-md border border-(--gym-line) bg-(--gym-card) md:block">
@@ -30,7 +38,7 @@ const StaffTable = ({ staff }) => {
         </thead>
         <tbody>
           {staff.map((member) => (
-            <StaffRow key={member.id} member={member} />
+            <StaffRow key={member.id} {...rowProps(member)} />
           ))}
         </tbody>
       </table>

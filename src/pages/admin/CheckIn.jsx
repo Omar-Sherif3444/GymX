@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { LuScanLine } from "react-icons/lu";
 import { useCheckInsData } from "../../context/CheckInsContext";
 import { checkInMembers, gymCapacity } from "../../context/checkInsData";
+import { getPlan } from "./members/membersApi";
+import Toast from "./members/Toast";
 import ScanResult from "./checkin/ScanResult";
 import OccupancyMeter from "./checkin/OccupancyMeter";
 import RecentCheckIns from "./checkin/RecentCheckIns";
@@ -15,16 +17,37 @@ const now = () =>
     minute: "2-digit",
   });
 
+const MAX_MATCHES = 8;
+
+const withoutSpaces = (text) => text.replace(/\s/g, "");
+
 const CheckIn = () => {
-  const { checkIns, setCheckIns } = useCheckInsData();
+  const {
+    checkIns,
+    setCheckIns,
+    checkInsLoading,
+    checkInsError,
+    retryCheckIns,
+    members,
+    membersLoading,
+    membersError,
+    retryMembers,
+    checkInMember,
+    checkOutMember,
+  } = useCheckInsData();
   const [code, setCode] = useState("");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
-  const [reason, setReason] = useState("");
+  // "check-in", or the id of the visit being checked out. One request at a time.
+  const [busy, setBusy] = useState(null);
+  const [error, setError] = useState("");
+  const [toast, setToast] = useState("");
   const [result, setResult] = useState({
     state: "ready",
     message: "Scan a member QR code or check in manually.",
   });
+
+  const closeToast = useCallback(() => setToast(""), []);
 
   const insideIds = checkIns
     .filter((c) => c.status === "Success" && !c.checkedOut)
@@ -82,22 +105,56 @@ const CheckIn = () => {
     setCode("");
   };
 
-  const handleManual = (e) => {
+  const handleManual = async (e) => {
     e.preventDefault();
-    if (!selected || !reason.trim()) return;
-    checkIn(selected, "Manual", reason.trim());
-    setSelected(null);
-    setSearch("");
-    setReason("");
+    if (!selected || busy) return;
+    setError("");
+
+    setBusy("check-in");
+    try {
+      await checkInMember(selected._id);
+      const plan = getPlan(selected.planId)?.name;
+      setResult({
+        state: "success",
+        message: plan ? `${selected.name} · ${plan} plan` : selected.name,
+      });
+      setSelected(null);
+      setSearch("");
+    } catch (err) {
+      if (err.alreadyInside)
+        setResult({
+          state: "invalid",
+          message: `${selected.name} is already checked in.`,
+        });
+      else setError(`Couldn't check in ${selected.name}: ${err.message}`);
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const text = search.toLowerCase();
+  const handleCheckOut = async (visit) => {
+    setError("");
+    setBusy(visit.id);
+    try {
+      await checkOutMember(visit.memberId);
+      setToast(`${visit.name} was checked out.`);
+    } catch (err) {
+      setError(`Couldn't check out ${visit.name}: ${err.message}`);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const text = search.trim().toLowerCase();
   const matches = text
-    ? checkInMembers.filter(
-        (m) =>
-          m.name.toLowerCase().includes(text) ||
-          m.phone.replace(/\s/g, "").includes(text.replace(/\s/g, "")),
-      )
+    ? members
+        .filter(
+          (m) =>
+            m.name.toLowerCase().includes(text) ||
+            m.id.toLowerCase().includes(text) ||
+            withoutSpaces(m.phone).includes(withoutSpaces(text)),
+        )
+        .slice(0, MAX_MATCHES)
     : [];
 
   return (
@@ -130,6 +187,11 @@ const CheckIn = () => {
           </form>
 
           <ScanResult result={result} />
+          {error && (
+            <p role="alert" className="rounded-md bg-red-500/10 p-3 text-sm text-red-500">
+              {error}
+            </p>
+          )}
           <form
             onSubmit={handleManual}
             className="space-y-3 rounded-md border border-(--gym-line) bg-(--gym-card) p-4"
@@ -144,46 +206,67 @@ const CheckIn = () => {
                   setSelected(null);
                   setSearch(e.target.value);
                 }}
-                placeholder="Search member by name or phone"
-                className={inputClass}
+                disabled={membersLoading || Boolean(membersError) || busy === "check-in"}
+                placeholder={membersLoading ? "Loading members…" : "Search member by name, phone or code"}
+                aria-label="Search member by name, phone or code"
+                className={`${inputClass} disabled:opacity-60`}
               />
               {!selected && matches.length > 0 && (
-                <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-md border border-(--gym-line) bg-(--gym-card) shadow-lg">
+                <ul className="absolute z-10 mt-1 max-h-72 w-full overflow-y-auto rounded-md border border-(--gym-line) bg-(--gym-card) shadow-lg">
                   {matches.map((m) => (
-                    <li key={m.id}>
+                    <li key={m._id}>
                       <button
                         type="button"
                         onClick={() => setSelected(m)}
                         className="flex w-full justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-(--gym-surface)"
                       >
                         <span>{m.name}</span>
-                        <span className="text-(--gym-subtext)">{m.phone}</span>
+                        <span className="shrink-0 text-(--gym-subtext)">{m.phone}</span>
                       </button>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
-            <input
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder="Reason, e.g. forgot phone"
-              className={inputClass}
-            />
+            {membersError && !membersLoading && (
+              <p role="alert" className="text-sm text-red-500">
+                Couldn't load members: {membersError}{" "}
+                <button type="button" onClick={retryMembers} className="font-semibold underline">
+                  Try again
+                </button>
+              </p>
+            )}
+            {!membersLoading && !membersError && members.length === 0 && (
+              <p className="text-sm text-(--gym-subtext)">There are no members yet.</p>
+            )}
+            {text && !selected && members.length > 0 && matches.length === 0 && (
+              <p className="text-sm text-(--gym-subtext)">No members match your search.</p>
+            )}
             <button
-              disabled={!selected || !reason.trim()}
-              className="h-12 w-full rounded-md border border-(--gym-line) px-6 text-sm font-semibold hover:border-[#FF542E] disabled:opacity-50 sm:w-auto"
+              disabled={!selected || checkInsLoading || Boolean(busy)}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-md border border-(--gym-line) px-6 text-sm font-semibold hover:border-[#FF542E] disabled:opacity-50 sm:w-auto"
             >
+              {busy === "check-in" && <span className="loading loading-spinner loading-xs" />}
               Check in manually
             </button>
           </form>
         </div>
 
         <div className="space-y-6">
-          <OccupancyMeter inside={insideIds.length} capacity={gymCapacity} />
-          <RecentCheckIns checkIns={checkIns} />
+          {!checkInsLoading && !checkInsError && (
+            <OccupancyMeter inside={insideIds.length} capacity={gymCapacity} />
+          )}
+          <RecentCheckIns
+            checkIns={checkIns}
+            loading={checkInsLoading}
+            error={checkInsError}
+            onRetry={retryCheckIns}
+            busy={busy}
+            onCheckOut={handleCheckOut}
+          />
         </div>
       </div>
+      <Toast message={toast} onClose={closeToast} />
     </div>
   );
 };
