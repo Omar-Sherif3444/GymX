@@ -8,7 +8,11 @@ const StaffCard = ({ member, toggling, onEdit, onToggle, onDelete }) => {
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF542E] font-bold text-white">
-            {member.name.charAt(0)}
+            {member.photo ? (
+              <img src={member.photo} alt="" className="h-full w-full rounded-full object-cover" />
+            ) : (
+              member.name.charAt(0)
+            )}
           </div>
           <div className="min-w-0">
             <div className="truncate font-semibold">{member.name}</div>

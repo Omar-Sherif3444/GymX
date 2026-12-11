@@ -8,7 +8,11 @@ const StaffRow = ({ member, toggling, onEdit, onToggle, onDelete }) => {
       <td className="p-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FF542E] font-bold text-white">
-            {member.name.charAt(0)}
+            {member.photo ? (
+              <img src={member.photo} alt="" className="h-full w-full rounded-full object-cover" />
+            ) : (
+              member.name.charAt(0)
+            )}
           </div>
           <span className="font-semibold">{member.name}</span>
         </div>
