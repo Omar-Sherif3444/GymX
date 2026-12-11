@@ -82,13 +82,6 @@ const MemberNavbar = ({ setLightMode, lightMode }) => {
               </span>
             </button>
 
-            {/* Avatar */}
-            <div className="avatar avatar-placeholder">
-              <div className="w-10 rounded-full bg-(--gym-card) text-(--gym-text)">
-                <span>SY</span>
-              </div>
-            </div>
-
             {/* Hamburger */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}

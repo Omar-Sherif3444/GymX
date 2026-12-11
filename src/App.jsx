@@ -12,21 +12,15 @@ const App = () => {
     <main>
       <ThemeProvider>
         <AuthProvider>
-          <Routes>
-            <Route
-              path="/admin/*"
-              element={
-                <MachinesContext>
-                  <AdminLayout />
-                </MachinesContext>
-              }
-            />
-            <Route element={<PrivateLayout />}>
-              <Route path="/member/*" element={<MemberLayout />} />
-            </Route>
-            <Route path="/*" element={<GuestLayout />} />
-
-          </Routes>
+          <MachinesContext>
+            <Routes>
+              <Route element={<PrivateLayout />}>
+                <Route path="/member/*" element={<MemberLayout />} />{" "}
+                <Route path="/admin/*" element={<AdminLayout />} />
+              </Route>
+              <Route path="/*" element={<GuestLayout />} />
+            </Routes>
+          </MachinesContext>
         </AuthProvider>
       </ThemeProvider>
     </main>

@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { machineFilters } from "../../../context/machineData";
+import { useMachinesData } from "../../../context/MachinesContext";
 import MachinesCard from "./MachinesCard";
 import MachineSearch from "./MachineSearch";
 import MachinesCardSkeleton from "../../../components/MachinesCardSkeleton";
 
-const MachinesLibrary = ({ machines = [], machinesLoading, machinesError }) => {
+const MachinesLibrary = ({ machines, machinesLoading, machinesError }) => {
   const [activeFilter, setActiveFilter] = useState("all");
 
   // Find the selected filter
