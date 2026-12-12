@@ -5,21 +5,20 @@ import {
   useEffect,
   useState,
 } from "react";
-
-const base = import.meta.env.VITE_API.replace(/\/+$/, "");
-const API = base.startsWith("http") ? base : `https://${base}`;
+import { API_URL as API, getToken } from "../api/api";
 
 export const apiRequest = async (path, { method = "GET", body } = {}) => {
+  const isForm = body instanceof FormData;
+  const token = getToken();
   let res;
   try {
     res = await fetch(`${API}${path}`, {
       method,
-      ...(body instanceof FormData
-        ? { body }
-        : body && {
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-          }),
+      headers: {
+        ...(body && !isForm ? { "Content-Type": "application/json" } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
     });
   } catch {
     throw new Error(
