@@ -1,7 +1,6 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { landingTokens } from "../components/theme";
 import { useLandingTheme } from "../components/useLandingTheme";
-import MachinesContext from "../context/MachinesContext";
 import MachinesGuide from "../pages/member/MachinesGuide";
 import Landing from "../pages/public/Landing";
 import Login from "../pages/public/Login";
@@ -13,6 +12,7 @@ import LandingNavbar from "./../components/Navbar";
 
 const GuestLayout = () => {
   const { theme } = useLandingTheme();
+  const { pathname } = useLocation();
 
   return (
     <main
@@ -20,7 +20,7 @@ const GuestLayout = () => {
       className="flex min-h-screen flex-col font-(family-name:--lp-font-body) leading-normal text-(--lp-ink)"
     >
       <div className="flex-1">
-        <LandingNavbar />
+        {pathname !== "/login" && pathname !== "/register" && <LandingNavbar />}
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="login" element={<Login />} />

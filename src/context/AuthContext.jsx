@@ -1,110 +1,129 @@
-
-import { createContext, useContext, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { useNavigate } from "react-router-dom";
-
+import {
+  apiFetch,
+  clearToken,
+  getToken,
+  storeToken,
+  UNAUTHORIZED_EVENT,
+} from "../api/api";
 const AuthContext = createContext(null);
 
+const toUser = (u) => ({
+  id: u._id || u.id,
+  name: u.name,
+  email: u.email,
+  role: u.role,
+  profileImage: u.profileImage?.url || "",
+  isActive: u.isActive,
+});
+
+export const homeFor = (role) => (role === "admin" ? "/admin" : "/member");
 const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(null);
-    const [token, setToken] = useState("");
-    const [conn, setConn] = useState(false);
-    const [userLoading, setUserLoading] = useState(false);
-    const [authError, setAuthError] = useState(null);
+  const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(getToken());
+  const [userLoading, setUserLoading] = useState(Boolean(getToken()));
+  const [authError, setAuthError] = useState(null);
 
-    // Login API request - will be implemented with backend
-    // const login = async (userData) => {
-    //   setUserLoading(true);
-    //   setAuthError(null);
-    //
-    //   try {
-    //     const response = await fetch("");
-    //
-    //     if (!response.ok) {
-    //       throw new Error("Login failed");
-    //     }
-    //
-    //     const data = await response.json();
-    //
-    //     setUser(data.user);
-    //     setToken(data.token);
-    //     setConn(true);
-    //   } catch (err) {
-    //     setAuthError(err.message);
-    //     console.log(err);
-    //   } finally {
-    //     setUserLoading(false);
-    //     }
-    //   };
+  const conn = Boolean(user);
 
-    // Register API request - will be implemented with backend
-    // const register = async (userData) => {
-    //   setUserLoading(true);
-    //   setAuthError(null);
-    //
-    //   try {
-    //     const response = await fetch("");
-    //
-    //     if (!response.ok) {
-    //       throw new Error("Registration failed");
-    //     }
-    //
-    //     const data = await response.json();
-    //
-    //     setUser(data.user);
-    //     setToken(data.token);
-    //     setConn(true);
-    //   } catch (err) {
-    //     setAuthError(err.message);
-    //     console.log(err);
-    //   } finally {
-    //     setUserLoading(false);
-    //     }
-    //    };
-    const navigate = useNavigate();
+  const logout = useCallback(() => {
+    clearToken();
+    setToken("");
+    setUser(null);
+    navigate("/login", { replace: true });
+  }, [navigate]);
 
-    // Demo Login
-    const login = (userData) => {
-        setUser(userData);
-        setToken("demo-token");
-        setConn(true);
+  // restore session after refresh: GET /api/member/me
+  useEffect(() => {
+    if (!getToken()) return;
+    let cancelled = false;
 
-        navigate("/member");
+    apiFetch("/api/member/me")
+      .then((data) => !cancelled && setUser(toUser(data)))
+      .catch((err) => {
+        if (cancelled) return;
+        if (err.status === 401) {
+          clearToken();
+          setToken("");
+          setUser(null);
+        }
+      })
+      .finally(() => !cancelled && setUserLoading(false));
+
+    return () => {
+      cancelled = true;
     };
+  }, []);
 
-    // Demo Register
-    const register = (userData) => {
-        setUser(userData);
-        setToken("demo-token");
-        setConn(true);
+  // expired token -> logout
+  useEffect(() => {
+    window.addEventListener(UNAUTHORIZED_EVENT, logout);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, logout);
+  }, [logout]);
 
-        navigate("/member");
-    };
-    // Logout
-    const logout = () => {
-        setUser(null);
-        setToken("");
-        setConn(false);
-    };
+  const login = async ({ email, password }) => {
+    setUserLoading(true);
+    setAuthError(null);
+    try {
+      const data = await apiFetch("/api/v1/auth/login", {
+        method: "POST",
+        auth: false,
+        body: { email: email.trim(), password },
+      });
+      storeToken(data.token);
+      setToken(data.token);
+      const nextUser = toUser(data.user);
+      setUser(nextUser);
+      navigate(homeFor(nextUser.role), { replace: true });
+    } catch (err) {
+      setAuthError(err.message);
+      throw err;
+    } finally {
+      setUserLoading(false);
+    }
+  };
 
-    return (
-        <AuthContext.Provider
-            value={{
-                user,
-                setUser,
-                token,
-                setToken,
-                conn,
-                setConn,
-                userLoading,
-                authError,
-                login,
-                register,
-                logout,
-            }}
-        >
-            {children}
-        </AuthContext.Provider>
-    );
+  // register returns no token, so we log in right after
+  const register = async ({ name, email, password }) => {
+    setAuthError(null);
+    try {
+      await apiFetch("/api/v1/auth/register", {
+        method: "POST",
+        auth: false,
+        body: { name, email, password },
+      });
+    } catch (err) {
+      setAuthError(err.message);
+      throw err;
+    }
+    await login({ email, password });
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        setUser,
+        token,
+        conn,
+        userLoading,
+        authError,
+        login,
+        register,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 };
 
 export const useAuth = () => useContext(AuthContext);

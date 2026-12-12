@@ -1,5 +1,7 @@
+
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../../../context/AuthContext";
 
 const memberNavLinks = [
   { name: "Home", to: "/member/member-home" },
@@ -13,6 +15,7 @@ const memberNavLinks = [
 
 const MemberNavbar = ({ setLightMode, lightMode }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user } = useAuth();
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -39,7 +42,11 @@ const MemberNavbar = ({ setLightMode, lightMode }) => {
           {/* Logo */}
           <div className="flex items-center gap-3">
             <img
-              src={`${lightMode ? "/gymx-crossbells-light-inverted.svg" : "/gymx-crossbells-detailed.svg"}`}
+              src={`${
+                lightMode
+                  ? "/gymx-crossbells-light-inverted.svg"
+                  : "/gymx-crossbells-detailed.svg"
+              }`}
               width="40"
               alt="GYMX logo"
             />
@@ -50,11 +57,23 @@ const MemberNavbar = ({ setLightMode, lightMode }) => {
 
           {/* Desktop links */}
           <div className="hidden items-center gap-10 lg:flex">
-            {memberNavLinks.map(({ name, to }) => (
-              <NavLink key={to} to={to} className={desktopLinkClass}>
-                {name}
+            {memberNavLinks
+              .filter(({ name }) => name !== "Logout")
+              .map(({ name, to }) => (
+                <NavLink key={to} to={to} className={desktopLinkClass}>
+                  {name}
+                </NavLink>
+              ))}
+
+            {user?.role === "admin" && (
+              <NavLink to="/admin" className={desktopLinkClass}>
+                Admin Dashboard
               </NavLink>
-            ))}
+            )}
+
+            <NavLink to="/" className={desktopLinkClass}>
+              Logout
+            </NavLink>
           </div>
 
           {/* Right side */}
@@ -114,16 +133,36 @@ const MemberNavbar = ({ setLightMode, lightMode }) => {
             menuOpen ? "block" : "hidden"
           }`}
         >
-          {memberNavLinks.map(({ name, to }) => (
+          {memberNavLinks
+            .filter(({ name }) => name !== "Logout")
+            .map(({ name, to }) => (
+              <NavLink
+                key={to}
+                to={to}
+                onClick={closeMenu}
+                className={mobileLinkClass}
+              >
+                {name}
+              </NavLink>
+            ))}
+
+          {user?.role === "admin" && (
             <NavLink
-              key={to}
-              to={to}
+              to="/admin"
               onClick={closeMenu}
               className={mobileLinkClass}
             >
-              {name}
+              Admin Dashboard
             </NavLink>
-          ))}
+          )}
+
+          <NavLink
+            to="/"
+            onClick={closeMenu}
+            className={mobileLinkClass}
+          >
+            Logout
+          </NavLink>
         </div>
       </nav>
     </header>
