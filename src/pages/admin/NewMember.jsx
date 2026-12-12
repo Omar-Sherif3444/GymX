@@ -65,7 +65,8 @@ const NewMember = () => {
 
     setSubmitting(true);
     try {
-      const member = await createMember({ ...form, photo: form.photo?.url ?? null });
+      // The photo is optional: only the selected File is sent (multipart "photo" field).
+      const member = await createMember({ ...form, photo: form.photo?.file ?? null });
       navigate(`/admin/members/${member.id}/registered`, { replace: true });
     } catch (err) {
       setServerError(err.message);

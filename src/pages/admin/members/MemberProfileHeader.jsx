@@ -1,4 +1,4 @@
-import { FiRefreshCw, FiPauseCircle, FiPlayCircle, FiKey, FiEdit2 } from "react-icons/fi";
+import { FiRefreshCw, FiPauseCircle, FiPlayCircle, FiEdit2, FiPlusCircle, FiRepeat } from "react-icons/fi";
 import MemberAvatar from "./MemberAvatar";
 import StatusBadge from "./StatusBadge";
 import { getPlan, getStatus, daysBetween, formatDate, todayISO } from "./membersApi";
@@ -23,6 +23,7 @@ const MemberProfileHeader = ({ member, onAction }) => {
   const status = getStatus(member);
   const daysLeft = Math.max(0, daysBetween(todayISO(), member.endDate));
   const frozen = status === "Frozen";
+  const expired = status === "Expired";
 
   return (
     <section className="rounded-xl border border-(--gym-line) bg-(--gym-card) p-5">
@@ -34,7 +35,7 @@ const MemberProfileHeader = ({ member, onAction }) => {
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-(--gym-subtext)">
               <span>{member.id}</span>
               <span aria-hidden="true">·</span>
-              <span>{getPlan(member.planId).name} plan</span>
+              <span>{getPlan(member.planId)?.name ?? "No"} plan</span>
               <StatusBadge status={status} />
             </div>
             {status !== "Expired" && (
@@ -47,15 +48,23 @@ const MemberProfileHeader = ({ member, onAction }) => {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => onAction("renew")} className="flex h-11 items-center gap-2 rounded-md bg-[#FF542E] px-4 text-sm font-semibold text-white hover:opacity-90">
-            <FiRefreshCw /> Renew
+          {/* An expired member starts a new membership; an active one is renewed */}
+          <button
+            onClick={() => onAction(expired ? "create" : "renew")}
+            className="flex h-11 items-center gap-2 rounded-md bg-[#FF542E] px-4 text-sm font-semibold text-white hover:opacity-90"
+          >
+            {expired ? <FiPlusCircle /> : <FiRefreshCw />} {expired ? "New membership" : "Renew"}
           </button>
-          <button onClick={() => onAction(frozen ? "unfreeze" : "freeze")} className={secondaryButton}>
-            {frozen ? <FiPlayCircle /> : <FiPauseCircle />} {frozen ? "Unfreeze" : "Freeze"}
-          </button>
-          <button onClick={() => onAction("reset")} className={secondaryButton}>
-            <FiKey /> Reset password
-          </button>
+          {!expired && (
+            <>
+              <button onClick={() => onAction("plan")} className={secondaryButton}>
+                <FiRepeat /> Change plan
+              </button>
+              <button onClick={() => onAction(frozen ? "unfreeze" : "freeze")} className={secondaryButton}>
+                {frozen ? <FiPlayCircle /> : <FiPauseCircle />} {frozen ? "Unfreeze" : "Freeze"}
+              </button>
+            </>
+          )}
           <button onClick={() => onAction("edit")} className={secondaryButton}>
             <FiEdit2 /> Edit
           </button>
