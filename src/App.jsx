@@ -24,7 +24,6 @@ const App = () => {
               <Route element={<PrivateLayout />}>
                 <Route path="/member/*" element={<MemberLayout />} />
               </Route>
-              <Route path="/admin/*" element={<AdminLayout />} />
             </Routes>
           </MachinesContext>
         </AuthProvider>
