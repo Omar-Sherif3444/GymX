@@ -1,18 +1,6 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  apiFetch,
-  clearToken,
-  getToken,
-  storeToken,
-  UNAUTHORIZED_EVENT,
-} from "../api/api";
+import { apiFetch, clearToken, getToken, storeToken, UNAUTHORIZED_EVENT } from "../api/api";
 const AuthContext = createContext(null);
 
 const toUser = (u) => ({
@@ -24,7 +12,7 @@ const toUser = (u) => ({
   isActive: u.isActive,
 });
 
-export const homeFor = (role) => (role === "admin" ? "/admin" : "/member");
+export const homeFor = () => "/member";
 const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
@@ -48,7 +36,7 @@ const AuthProvider = ({ children }) => {
 
     apiFetch("/api/member/me")
       .then((data) => !cancelled && setUser(toUser(data)))
-      .catch((err) => {
+           .catch((err) => {
         if (cancelled) return;
         if (err.status === 401) {
           clearToken();
@@ -82,7 +70,7 @@ const AuthProvider = ({ children }) => {
       setToken(data.token);
       const nextUser = toUser(data.user);
       setUser(nextUser);
-      navigate(homeFor(nextUser.role), { replace: true });
+      navigate(homeFor(), { replace: true });
     } catch (err) {
       setAuthError(err.message);
       throw err;
@@ -109,17 +97,7 @@ const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={{
-        user,
-        setUser,
-        token,
-        conn,
-        userLoading,
-        authError,
-        login,
-        register,
-        logout,
-      }}
+      value={{ user, setUser, token, conn, userLoading, authError, login, register, logout }}
     >
       {children}
     </AuthContext.Provider>
