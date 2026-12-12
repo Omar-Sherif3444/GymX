@@ -13,9 +13,7 @@ const useDashboardStats = (stats, machines, checkIns) => {
 
   const rejected = checkIns.filter((c) => c.status !== "Success").length;
 
-  const successfulCheckIns = checkIns.filter(
-    (c) => c.status === "Success",
-  ).length;
+  const checkInsToday = stats?.cards.checkInsToday ?? 0;
 
   const cards = [
     {
@@ -26,7 +24,7 @@ const useDashboardStats = (stats, machines, checkIns) => {
     },
     {
       label: "Check-Ins Today",
-      value: successfulCheckIns,
+      value: checkInsToday,
     },
     {
       label: "Expiring",
