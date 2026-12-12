@@ -1,41 +1,76 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
-const base = import.meta.env.VITE_API.replace(/\/+$/, "");
-export const API = base.startsWith("http") ? base : `https://${base}`;
+import { apiRequest } from "./AnnouncementsContext";
 
 export const toStaffMember = (s) => ({
   id: s._id,
   name: s.name,
-  role: s.role.charAt(0).toUpperCase() + s.role.slice(1),
-  phone: s.phone,
-  email: s.email,
+  role: s.role
+    ? s.role.charAt(0).toUpperCase() + s.role.slice(1)
+    : "—",
+  phone: s.phone || "—",
+  email: s.email || "—",
   permissions: "—",
   status: s.isActive ? "Active" : "Inactive",
   lastActive: "—",
-  photo: s.photo?.url,
+  photo: s.photo?.url || "",
 });
 
 const StaffDataContext = createContext();
 
 const StaffContext = ({ children }) => {
   const [staff, setStaff] = useState([]);
+  const [staffLoading, setStaffLoading] = useState(true);
+  const [staffError, setStaffError] = useState("");
 
-  useEffect(() => {
-    fetch(`${API}/api/staff`)
-      .then((res) => res.json())
-      .then((json) => {
-        if (!json.data) throw new Error(json.message);
-        setStaff(json.data.map(toStaffMember));
-      })
-      .catch((err) => console.error("GET /api/staff failed:", err.message));
+  const loadStaff = useCallback(async () => {
+    try {
+      const json = await apiRequest("/api/staff");
+
+      if (!Array.isArray(json.data)) {
+        throw new Error("Invalid staff data received from server.");
+      }
+
+      setStaff(json.data.map(toStaffMember));
+      setStaffError("");
+    } catch (err) {
+      setStaffError(err.message);
+      console.error("GET /api/staff failed:", err);
+    } finally {
+      setStaffLoading(false);
+    }
   }, []);
 
+  useEffect(() => {
+    loadStaff();
+  }, [loadStaff]);
+
+  const retryStaff = () => {
+    setStaffLoading(true);
+    loadStaff();
+  };
+
   return (
-    <StaffDataContext.Provider value={{ staff, setStaff }}>
+    <StaffDataContext.Provider
+      value={{
+        staff,
+        setStaff,
+        staffLoading,
+        staffError,
+        retryStaff,
+      }}
+    >
       {children}
     </StaffDataContext.Provider>
   );
 };
 
 export const useStaffData = () => useContext(StaffDataContext);
+
 export default StaffContext;
