@@ -10,12 +10,11 @@ const memberNavLinks = [
   { name: "Store", to: "/member/store" },
   { name: "History", to: "/member/history" },
   { name: "Qr Pass", to: "/member/member-pass" },
-  { name: "Logout", to: "/" },
 ];
 
 const MemberNavbar = ({ setLightMode, lightMode }) => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -35,18 +34,25 @@ const MemberNavbar = ({ setLightMode, lightMode }) => {
     hover:text-[#FF5A1F]
     ${isActive ? "text-[#FF5A1F]" : "text-(--gym-text)"}`;
 
+  const handleLogout = () => {
+    closeMenu();
+    logout();
+  };
+
   return (
     <header>
       <nav className="relative z-50 w-full border-b border-(--gym-line) bg-(--gym-surface) text-(--gym-text) transition-colors duration-300">
+
         <div className="flex items-center justify-between gap-4 px-4 py-4 sm:px-6 md:px-12 transition-colors">
+
           {/* Logo */}
           <div className="flex items-center gap-3">
             <img
-              src={`${
+              src={
                 lightMode
                   ? "/gymx-crossbells-light-inverted.svg"
                   : "/gymx-crossbells-detailed.svg"
-              }`}
+              }
               width="40"
               alt="GYMX logo"
             />
@@ -55,15 +61,13 @@ const MemberNavbar = ({ setLightMode, lightMode }) => {
             </h1>
           </div>
 
-          {/* Desktop links */}
+          {/* Desktop Links */}
           <div className="hidden items-center gap-10 lg:flex">
-            {memberNavLinks
-              .filter(({ name }) => name !== "Logout")
-              .map(({ name, to }) => (
-                <NavLink key={to} to={to} className={desktopLinkClass}>
-                  {name}
-                </NavLink>
-              ))}
+            {memberNavLinks.map(({ name, to }) => (
+              <NavLink key={to} to={to} className={desktopLinkClass}>
+                {name}
+              </NavLink>
+            ))}
 
             {user?.role === "admin" && (
               <NavLink to="/admin" className={desktopLinkClass}>
@@ -71,14 +75,18 @@ const MemberNavbar = ({ setLightMode, lightMode }) => {
               </NavLink>
             )}
 
-            <NavLink to="/" className={desktopLinkClass}>
+            <button
+              onClick={handleLogout}
+              className="relative text-sm font-medium font-[Barlow] transition-colors hover:text-[#FF5A1F]"
+            >
               Logout
-            </NavLink>
+            </button>
           </div>
 
-          {/* Right side */}
+          {/* Right Side */}
           <div className="flex items-center gap-3 sm:gap-5 md:gap-8">
-            {/* Theme toggle */}
+
+            {/* Theme Toggle */}
             <button
               onClick={() => setLightMode(!lightMode)}
               className="flex items-center gap-2"
@@ -127,24 +135,22 @@ const MemberNavbar = ({ setLightMode, lightMode }) => {
           </div>
         </div>
 
-        {/* Mobile menu */}
+        {/* Mobile Menu */}
         <div
           className={`absolute left-0 top-full z-50 w-full border-t border-(--gym-line) bg-(--gym-surface) text-(--gym-text) shadow-lg transition-colors duration-300 lg:hidden ${
             menuOpen ? "block" : "hidden"
           }`}
         >
-          {memberNavLinks
-            .filter(({ name }) => name !== "Logout")
-            .map(({ name, to }) => (
-              <NavLink
-                key={to}
-                to={to}
-                onClick={closeMenu}
-                className={mobileLinkClass}
-              >
-                {name}
-              </NavLink>
-            ))}
+          {memberNavLinks.map(({ name, to }) => (
+            <NavLink
+              key={to}
+              to={to}
+              onClick={closeMenu}
+              className={mobileLinkClass}
+            >
+              {name}
+            </NavLink>
+          ))}
 
           {user?.role === "admin" && (
             <NavLink
@@ -156,13 +162,12 @@ const MemberNavbar = ({ setLightMode, lightMode }) => {
             </NavLink>
           )}
 
-          <NavLink
-            to="/"
-            onClick={closeMenu}
-            className={mobileLinkClass}
+          <button
+            onClick={handleLogout}
+            className="block w-full px-6 py-3 text-left text-sm font-medium font-[Barlow] transition-colors hover:text-[#FF5A1F]"
           >
             Logout
-          </NavLink>
+          </button>
         </div>
       </nav>
     </header>

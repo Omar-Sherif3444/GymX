@@ -1,5 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
+import AuthProvider from "./context/AuthContext";
+import MachinesContext from "./context/MachinesContext";
 import PrivateLayout from "./layouts/PrivateLayout";
 import GuestLayout from "./layouts/GuestLayout";
 import MemberLayout from "./layouts/MemberLayout";
@@ -13,7 +15,8 @@ const App = () => {
     <main>
       <ThemeProvider>
         <AuthProvider>
-          <UserContext>
+
+         <UserContext>
             <MachinesContext>
               <Routes>
                 <Route element={<PrivateLayout roles={["member", "admin"]} />}>
