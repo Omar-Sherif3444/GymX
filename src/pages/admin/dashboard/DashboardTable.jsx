@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { LuSearch } from "react-icons/lu";
 import { useTheme } from "../../../context/ThemeContext";
-import { getStatus, todayISO, daysBetween } from "../members/membersApi";
 import { useCheckInsData } from "../../../context/CheckInsContext";
-import { insideNow, codeOf } from "./InGymAndCheckIn";
+import { insideNow } from "./InGymAndCheckIn";
 
 const FILTER = ["All", "Active", "Expiring"];
 
@@ -28,18 +27,21 @@ const statusDark = {
   Expiring: "bg-yellow-900/50 text-yellow-400",
 };
 
-const DashboardTable = ({ members, loading, error }) => {
+const mins = (m) => (m < 60 ? `${m} m` : `${Math.floor(m / 60)} h ${m % 60} m`);
+
+const DashboardTable = ({ details = [] }) => {
   const { lightMode } = useTheme();
-  const { checkIns, setCheckIns } = useCheckInsData();
+  const { checkIns, checkOutMember } = useCheckInsData();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All");
 
   const statusColor = lightMode ? statusLight : statusDark;
-  const today = todayISO();
 
   const rows = insideNow(checkIns).map((visit) => {
-    const member = members.find((m) => m.id === codeOf(visit));
-    return { visit, member, status: member ? getStatus(member) : null };
+    const detail = details.find(
+      (d) => String(d.memberId) === String(visit.memberId),
+    );
+    return { visit, detail, status: detail?.status ?? null };
   });
 
   const visible = rows
@@ -47,9 +49,7 @@ const DashboardTable = ({ members, loading, error }) => {
     .filter((r) => r.visit.name.toLowerCase().includes(query.toLowerCase()));
 
   const handleCheckOut = (visit) =>
-    setCheckIns(
-      checkIns.map((c) => (c.id === visit.id ? { ...c, checkedOut: true } : c)),
-    );
+    checkOutMember(visit.memberId).catch(() => {});
 
   const filterBtn = (name) =>
     `btn btn-md rounded-full border ${
@@ -88,9 +88,6 @@ const DashboardTable = ({ members, loading, error }) => {
         </div>
       </div>
 
-      {loading && <p className="mb-2 text-sub">Loading members…</p>}
-      {error && <p className="mb-2 text-sub">Could not load members.</p>}
-
       <div className="overflow-hidden rounded-lg border border-(--gym-line) bg-card">
         <div className="max-h-80 overflow-auto">
           <table className="table">
@@ -108,11 +105,11 @@ const DashboardTable = ({ members, loading, error }) => {
             </thead>
 
             <tbody>
-              {visible.map(({ visit, member, status }) => (
+              {visible.map(({ visit, detail, status }) => (
                 <tr key={visit.id} className="hover:bg-(--gym-surface)">
                   <td className="hover:text-orange">{visit.name}</td>
                   <td>{visit.time}</td>
-                  <td>-</td>
+                  <td>{detail ? mins(detail.minutesInside) : "-"}</td>
                   <td>
                     <span
                       className={`rounded-full px-3 py-1 text-sm font-semibold ${statusColor[status]}`}
@@ -120,7 +117,7 @@ const DashboardTable = ({ members, loading, error }) => {
                       {status}
                     </span>
                   </td>
-                  <td>{member ? daysBetween(today, member.endDate) : "-"}</td>
+                  <td>{detail?.daysLeft ?? "-"}</td>
                   <td>
                     <button
                       onClick={() => handleCheckOut(visit)}
@@ -135,7 +132,7 @@ const DashboardTable = ({ members, loading, error }) => {
           </table>
         </div>
 
-        {!loading && visible.length === 0 && (
+        {visible.length === 0 && (
           <p className="p-4 text-center text-sm text-sub">No members found.</p>
         )}
 

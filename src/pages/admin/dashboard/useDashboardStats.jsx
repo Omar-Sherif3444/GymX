@@ -1,16 +1,9 @@
-import { getStatus, todayISO, addDays } from "../members/membersApi";
 import { gymCapacity } from "../../../context/checkInsData";
 import { insideNow } from "./InGymAndCheckIn";
-import { revenueTotal } from "../../../data/ReportsData";
 
-const useDashboardStats = (members, machines, checkIns) => {
-  const today = todayISO();
-
-  const expiring = members.filter((m) => getStatus(m) === "Expiring").length;
-
-  const newMembers = members.filter(
-    (m) => m.joinDate >= addDays(today, -30),
-  ).length;
+const useDashboardStats = (stats, machines, checkIns) => {
+  const expiring = stats?.cards.expiringSoon ?? 0;
+  const newMembers = stats?.cards.newMembers ?? 0;
 
   const underMaintenance = machines.filter(
     (m) => m.state === "under maintenance",
@@ -44,8 +37,8 @@ const useDashboardStats = (members, machines, checkIns) => {
     {
       label: "New Members",
       value: newMembers,
-      info: "↑ 2 vs yesterday",
-      infoColor: "text-green-400",
+      info: "Last 30 days",
+      infoColor: "text-(--gym-subtext)",
     },
     {
       label: "Maintenance",
@@ -55,9 +48,9 @@ const useDashboardStats = (members, machines, checkIns) => {
     },
     {
       label: "Revenue - EGP",
-      value: revenueTotal,
-      info: "↑ 8.4% vs Oct",
-      infoColor: "text-green-400",
+      value: (stats?.cards.revenue ?? 0).toLocaleString("en-US"),
+      info: "Last 30 days",
+      infoColor: "text-(--gym-subtext)",
     },
   ];
 
