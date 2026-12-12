@@ -6,8 +6,6 @@ import PrivateLayout from "./layouts/PrivateLayout";
 import GuestLayout from "./layouts/GuestLayout";
 import MemberLayout from "./layouts/MemberLayout";
 import AdminLayout from "./layouts/AdminLayout";
-import AuthProvider from "./context/AuthContext";
-import MachinesContext from "./context/MachinesContext";
 import UserContext from "./context/UserContext";
 
 const App = () => {
@@ -15,8 +13,7 @@ const App = () => {
     <main>
       <ThemeProvider>
         <AuthProvider>
-
-         <UserContext>
+          <UserContext>
             <MachinesContext>
               <Routes>
                 <Route element={<PrivateLayout roles={["member", "admin"]} />}>
