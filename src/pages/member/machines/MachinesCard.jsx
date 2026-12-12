@@ -1,5 +1,6 @@
 import { FiHeart, FiArrowUpRight } from "react-icons/fi";
 import { Link } from "react-router-dom";
+import { URL } from "./../../../../node_modules/@types/whatwg-url/index.d";
 
 const MachinesCard = ({ machine }) => {
   const status = {
@@ -45,8 +46,8 @@ const MachinesCard = ({ machine }) => {
         />
 
         <img
-          src={machine.image}
-          alt={machine.name}
+          src={machine.image.url}
+          alt={machine.name.id}
           className="relative z-10 h-full w-full object-cover transition-transform duration-500 hover:scale-105"
         />
       </div>

@@ -15,11 +15,11 @@ const App = () => {
           <MachinesContext>
             <Routes>
               <Route element={<PrivateLayout roles={["member", "admin"]} />}>
-               <Route path="/member/*" element={<MemberLayout />} />
-               </Route>
+                <Route path="/member/*" element={<MemberLayout />} />
+              </Route>
               <Route element={<PrivateLayout roles={["admin"]} />}>
-             <Route path="/admin/*" element={<AdminLayout />} />
-             </Route>
+                <Route path="/admin/*" element={<AdminLayout />} />
+              </Route>
               <Route path="/*" element={<GuestLayout />} />
               <Route element={<PrivateLayout />}>
                 <Route path="/member/*" element={<MemberLayout />} />
