@@ -8,15 +8,16 @@ const MachinesContext = ({ children }) => {
   const [machines, setMachines] = useState([]);
   const [machinesError, setMachinesError] = useState(null);
   const [machinesLoading, setMachinesLoading] = useState(false);
+  const [isMachinesAdded, setIsMachinesAdded] = useState(false);
 
-  const api = import.meta.env.VITE_API_URL;
+  const api = import.meta.env.VITE_API;
 
   // GET ALL MACHINES
   const getAllMachines = () => {
     setMachinesLoading(true);
     setMachinesError(null);
 
-    return fetch(`${api}/machines/data`)
+    return fetch(`${api}/api/machines/data`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to fetch machines");
@@ -39,7 +40,7 @@ const MachinesContext = ({ children }) => {
 
   // GET SINGLE MACHINE
   const getSingleMachine = (id) => {
-    return fetch(`${api}/machines/data/${id}`).then((response) => {
+    return fetch(`${api}/api/machines/data/${id}`).then((response) => {
       if (!response.ok) {
         throw new Error("Failed to fetch machine");
       }
@@ -47,44 +48,38 @@ const MachinesContext = ({ children }) => {
       return response.json();
     });
   };
+
   // ADD MACHINE
   const addMachine = (machineData) => {
-    return fetch(`${api}/machines/add`, {
+    return fetch(`${api}/api/machines/add`, {
       method: "POST",
       body: machineData,
     })
       .then((response) => {
-        if (!response.ok) {
-          throw new Error("Failed to add machine");
-        }
         return response.json();
       })
       .then((result) => {
-        setMachines((prev) => [...prev, result.data]);
+        setIsMachinesAdded((prev) => !prev);
         return result;
       })
       .catch((error) => {
         setMachinesError(error.message);
+        throw error;
       });
   };
-
   // EDIT MACHINE
   const editMachine = (id, machineData) => {
-    return fetch(`${api}/machines/edit/${id}`, {
+    return fetch(`${api}/api/machines/edit/${id}`, {
       method: "PUT",
       body: machineData,
     })
       .then((response) => {
-        if (!response.ok) {
-          throw new Error("Failed to update machine");
-        }
-
         return response.json();
       })
       .then((result) => {
         setMachines((prev) =>
           prev.map((machine) =>
-            machine.id === Number(id) ? result.data : machine,
+            String(machine.id) === String(id) ? result.data : machine,
           ),
         );
 
@@ -92,19 +87,16 @@ const MachinesContext = ({ children }) => {
       })
       .catch((error) => {
         setMachinesError(error.message);
+        throw error;
       });
   };
 
   // DELETE MACHINE
   const deleteMachine = (id) => {
-    return fetch(`${api}/machines/delete/${id}`, {
+    return fetch(`${api}/api/machines/delete/${id}`, {
       method: "DELETE",
     })
       .then((response) => {
-        if (!response.ok) {
-          throw new Error("Failed to delete machine");
-        }
-
         return response.json();
       })
       .then((result) => {
@@ -124,7 +116,7 @@ const MachinesContext = ({ children }) => {
     getAllMachines().catch((error) => {
       console.log(error);
     });
-  }, []);
+  }, [isMachinesAdded]);
 
   return (
     <MachineDataContext.Provider

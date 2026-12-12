@@ -1,7 +1,7 @@
 import EditButton from "./EditButton";
 import DeleteButton from "./DeleteButton";
 
-const AdminMachinesTable = ({ machines = [], onEdit, onDelete }) => {
+const AdminMachinesTable = ({ machines, onEdit, onDelete }) => {
   return (
     <div className="w-full overflow-hidden rounded-xl border border-(--gym-line) bg-(--gym-card)">
       {/* Table Header */}
@@ -54,7 +54,7 @@ const AdminMachinesTable = ({ machines = [], onEdit, onDelete }) => {
                   <div className="flex items-center gap-4">
                     <div className="h-22 w-22 shrink-0 overflow-hidden rounded-xl border border-(--gym-line) bg-(--gym-surface)">
                       <img
-                        src={machine.image}
+                        src={machine.image?.url}
                         alt={machine.name}
                         className="h-full w-full object-cover"
                       />
@@ -74,16 +74,9 @@ const AdminMachinesTable = ({ machines = [], onEdit, onDelete }) => {
 
                 {/* Category */}
                 <td className="px-5 py-5">
-                  <div className="flex flex-wrap gap-1.5">
-                    {(machine.categories || []).map((category) => (
-                      <span
-                        key={category}
-                        className="rounded-md border border-(--gym-line) bg-(--gym-surface) px-2 py-1 font-[Barlow] text-xs capitalize text-(--gym-text)"
-                      >
-                        {category}
-                      </span>
-                    ))}
-                  </div>
+                  <span className="rounded-md border border-(--gym-line) bg-(--gym-surface) px-2 py-1 font-[Barlow] text-xs capitalize text-(--gym-text)">
+                    {machine.categories || "—"}
+                  </span>
                 </td>
 
                 {/* Body Type */}
