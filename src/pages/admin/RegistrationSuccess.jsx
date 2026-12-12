@@ -42,12 +42,13 @@ const RegistrationSuccess = () => {
   }
 
   const plan = getPlan(member.planId);
+  const lastPayment = member.payments?.[0]; // newest first, from the backend
   const summary = [
     ["Member ID", member.id],
-    ["Plan", plan.name],
+    ["Plan", plan?.name ?? "—"],
     ["Start date", formatDate(member.startDate)],
     ["End date", formatDate(member.endDate)],
-    ["Paid", `${formatEGP(member.payments[0].amount)} · ${member.payments[0].method}`],
+    ["Paid", lastPayment ? `${formatEGP(lastPayment.amount)} · ${lastPayment.method}` : "—"],
   ];
 
   return (
