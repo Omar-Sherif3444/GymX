@@ -9,10 +9,11 @@ import {
   formatDate,
   formatEGP,
   todayISO,
+  createMembership,
   renewMembership,
   freezeMembership,
   unfreezeMembership,
-  resetPassword,
+  changeMembershipPlan,
   updateMember,
 } from "./membersApi";
 import { validateContact } from "./validation";
@@ -21,13 +22,17 @@ import { inputClass, textareaClass, fieldBorder } from "./formStyles";
 
 const MAX_FREEZE_DAYS = 90;
 
-// action: "renew" | "freeze" | "unfreeze" | "reset" | "edit"
-// onDone({ member, message }) — member is the updated record (null for reset).
+// action: "create" | "renew" | "plan" | "freeze" | "unfreeze" | "edit"
+// onDone({ member, message }) — member is the updated record from the backend.
 const MemberActionDialog = ({ action, member, onClose, onDone }) => {
   const dialogRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [planId, setPlanId] = useState(member.planId);
+  // "plan" starts on the first plan that's different from the current one
+  const [planId, setPlanId] = useState(
+    action === "plan" ? PLANS.find((p) => p.id !== member.planId).id : member.planId || PLANS[0].id,
+  );
+  const [startDate, setStartDate] = useState(todayISO());
   const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS[0]);
   const [days, setDays] = useState("7");
   const [form, setForm] = useState({ name: member.name, phone: member.phone, email: member.email, notes: member.notes });
@@ -42,8 +47,35 @@ const MemberActionDialog = ({ action, member, onClose, onDone }) => {
   const renewFrom = member.endDate < today ? today : member.endDate;
   const freezeDays = Number(days);
   const frozenLeft = member.frozenUntil ? Math.max(0, daysBetween(today, member.frozenUntil)) : 0;
+  // Same rules as the backend's changeMembershipPlan: keep the start date, move the end date
+  // by the difference in months and charge the price difference.
+  const currentPlan = getPlan(member.planId);
+  const planEnd = currentPlan && member.endDate ? addMonths(member.endDate, plan.months - currentPlan.months) : null;
+  const priceDiff = currentPlan ? plan.price - currentPlan.price : 0;
 
   const actions = {
+    create: {
+      title: "New membership",
+      confirm: `Start membership · ${formatEGP(plan.price)}`,
+      validate: () => (startDate && startDate >= today ? "" : "Start date can't be in the past."),
+      run: async () => {
+        const updated = await createMembership(member.id, { planId, paymentMethod, startDate });
+        return { member: updated, message: `${updated.name} has a new ${plan.name} membership until ${formatDate(updated.endDate)}.` };
+      },
+    },
+    plan: {
+      title: "Change plan",
+      confirm: "Change plan",
+      validate: () => {
+        if (planId === member.planId) return "The member is already on this plan.";
+        if (!planEnd || planEnd < today) return "The new plan is too short for this membership.";
+        return "";
+      },
+      run: async () => {
+        const updated = await changeMembershipPlan(member.id, { planId, paymentMethod });
+        return { member: updated, message: `${updated.name} is now on the ${plan.name} plan until ${formatDate(updated.endDate)}.` };
+      },
+    },
     renew: {
       title: "Renew membership",
       confirm: `Renew · ${formatEGP(plan.price)}`,
@@ -70,14 +102,6 @@ const MemberActionDialog = ({ action, member, onClose, onDone }) => {
       run: async () => {
         const updated = await unfreezeMembership(member.id);
         return { member: updated, message: `${updated.name}'s membership is active again.` };
-      },
-    },
-    reset: {
-      title: "Reset password",
-      confirm: "Send reset link",
-      run: async () => {
-        const { sentTo } = await resetPassword(member.id);
-        return { member: null, message: `Password reset link sent to ${sentTo}.` };
       },
     },
     edit: {
@@ -130,6 +154,86 @@ const MemberActionDialog = ({ action, member, onClose, onDone }) => {
         </p>
 
         <fieldset disabled={busy} className="mt-5 space-y-4 text-sm">
+          {action === "create" && (
+            <>
+              <FormField label="Plan" htmlFor="create-plan">
+                <select id="create-plan" value={planId} onChange={(e) => setPlanId(e.target.value)} className={`${inputClass} ${fieldBorder()}`}>
+                  {PLANS.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} · {formatEGP(p.price)}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+              <FormField label="Start date" htmlFor="create-start">
+                <input
+                  id="create-start"
+                  type="date"
+                  min={today}
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className={`${inputClass} ${fieldBorder()}`}
+                />
+              </FormField>
+              <FormField label="Payment method" htmlFor="create-method">
+                <select
+                  id="create-method"
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  className={`${inputClass} ${fieldBorder()}`}
+                >
+                  {PAYMENT_METHODS.map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
+                </select>
+              </FormField>
+              {startDate >= today && (
+                <p className="rounded-md bg-(--gym-surface) p-3 text-(--gym-subtext)">
+                  The last membership ended {formatDate(member.endDate)}. The new one runs{" "}
+                  <b className="text-(--gym-text)">
+                    {formatDate(startDate)} → {formatDate(addMonths(startDate, plan.months))}
+                  </b>
+                  .
+                </p>
+              )}
+            </>
+          )}
+
+          {action === "plan" && (
+            <>
+              <FormField label="New plan" htmlFor="change-plan">
+                <select id="change-plan" value={planId} onChange={(e) => setPlanId(e.target.value)} className={`${inputClass} ${fieldBorder()}`}>
+                  {PLANS.filter((p) => p.id !== member.planId).map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} · {formatEGP(p.price)}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+              <FormField label="Payment method" htmlFor="change-method">
+                <select
+                  id="change-method"
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  className={`${inputClass} ${fieldBorder()}`}
+                >
+                  {PAYMENT_METHODS.map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
+                </select>
+              </FormField>
+              <p className="rounded-md bg-(--gym-surface) p-3 text-(--gym-subtext)">
+                {currentPlan?.name ?? "Current"} → {plan.name}. End date {formatDate(member.endDate)} → new end date{" "}
+                <b className="text-(--gym-text)">{formatDate(planEnd)}</b>. Price difference{" "}
+                <b className="text-(--gym-text)">
+                  {priceDiff > 0 ? "+" : ""}
+                  {formatEGP(priceDiff)}
+                </b>
+                .
+              </p>
+            </>
+          )}
+
           {action === "renew" && (
             <>
               <FormField label="Plan" htmlFor="renew-plan">
@@ -187,13 +291,6 @@ const MemberActionDialog = ({ action, member, onClose, onDone }) => {
               The member can check in again right away. The {frozenLeft} unused frozen day{frozenLeft === 1 ? "" : "s"} will be
               removed, so the end date becomes{" "}
               <b className="text-(--gym-text)">{formatDate(addDays(member.endDate, -frozenLeft))}</b>.
-            </p>
-          )}
-
-          {action === "reset" && (
-            <p className="text-(--gym-subtext)">
-              A reset link will be sent to <b className="text-(--gym-text)">{member.email || member.phone}</b>. Their current password
-              stops working once they set a new one.
             </p>
           )}
 

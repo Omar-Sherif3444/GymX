@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { FiArrowLeft } from "react-icons/fi";
 import {
-  getMember,
+  getMemberDetails,
+  getMembershipHistory,
   getPlan,
   getStatus,
   daysBetween,
@@ -13,6 +14,7 @@ import MemberProfileHeader from "./members/MemberProfileHeader";
 import InfoCard from "./members/InfoCard";
 import PaymentHistory from "./members/PaymentHistory";
 import AttendanceHistory from "./members/AttendanceHistory";
+import MembershipHistory from "./members/MembershipHistory";
 import MemberActionDialog from "./members/MemberActionDialog";
 import LoadState from "./members/LoadState";
 import Toast from "./members/Toast";
@@ -20,15 +22,20 @@ import Toast from "./members/Toast";
 const MemberDetails = () => {
   const { id } = useParams();
   const [loaded, setLoaded] = useState(null);
+  const [history, setHistory] = useState([]);
   const [error, setError] = useState("");
+  const [historyError, setHistoryError] = useState("");
   const [action, setAction] = useState(null);
   const [toast, setToast] = useState("");
   const member = loaded?.id === id ? loaded : null; // stale record while a new id loads
 
   const fetchMember = useCallback(
     () =>
-      getMember(id)
-        .then(setLoaded)
+      Promise.all([getMemberDetails(id), getMembershipHistory(id)])
+        .then(([details, memberships]) => {
+          setLoaded(details);
+          setHistory(memberships);
+        })
         .catch((err) => setError(err.message)),
     [id],
   );
@@ -42,10 +49,19 @@ const MemberDetails = () => {
     fetchMember();
   };
 
+  // Membership actions return the member without attendance, so keep the loaded visits
+  // and reload the membership history to show the new record.
   const handleDone = ({ member: updated, message }) => {
-    if (updated) setLoaded(updated);
+    if (updated) setLoaded((prev) => ({ ...updated, attendance: prev?.attendance ?? [] }));
     setAction(null);
     setToast(message);
+    reloadHistory();
+  };
+  const reloadHistory = () => {
+    setHistoryError("");
+    getMembershipHistory(id)
+      .then(setHistory)
+      .catch((err) => setHistoryError(err.message));
   };
   const closeToast = useCallback(() => setToast(""), []);
 
@@ -88,7 +104,7 @@ const MemberDetails = () => {
             <InfoCard
               title="Membership"
               rows={[
-                ["Plan", getPlan(member.planId).name],
+                ["Plan", getPlan(member.planId)?.name ?? "—"],
                 ["Status", getStatus(member)],
                 ["Start date", formatDate(member.startDate)],
                 ["End date", formatDate(member.endDate)],
@@ -102,6 +118,9 @@ const MemberDetails = () => {
             />
           </div>
 
+          {historyError ? (
+            <LoadState error={historyError} onRetry={reloadHistory} />
+          ) : <MembershipHistory memberships={history} />}
           <PaymentHistory payments={member.payments} />
           <AttendanceHistory attendance={member.attendance} />
         </div>
