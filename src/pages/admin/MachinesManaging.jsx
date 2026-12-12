@@ -13,12 +13,8 @@ const MachinesManaging = () => {
   // Form states
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedMachine, setSelectedMachine] = useState(null);
-  const {
-    machines = [],
-    machinesLoading,
-    machinesError,
-    deleteMachine,
-  } = useMachinesData();
+  const { machines, machinesLoading, machinesError, deleteMachine } =
+    useMachinesData();
   // Open form for adding a machine
   const handleAdd = () => {
     setSelectedMachine(null);

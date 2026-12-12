@@ -9,7 +9,9 @@ const MachineForm = ({ machine, onClose }) => {
   const [formData, setFormData] = useState({
     id: machine?.id ?? "",
     name: machine?.name ?? "",
+    muscle: machine?.muscle?.join(", ") ?? "",
     bodyType: machine?.bodyType ?? "",
+    categories: machine?.categories ?? "",
     difficulty: machine?.difficulty ?? "",
     state: machine?.state ?? "working",
     description: machine?.description ?? "",
@@ -67,18 +69,31 @@ const MachineForm = ({ machine, onClose }) => {
     "mb-2 block font-[Barlow] text-xs font-bold uppercase tracking-wider text-(--gym-subtext)";
 
   const fields = [
-    { name: "id", label: "Machine ID", type: "number" },
-    { name: "name", label: "Machine Name", type: "text" },
+    { name: "id", label: "Machine ID", type: "text", required: true },
+    { name: "name", label: "Machine Name", type: "text", required: true },
+    { name: "muscle", label: "Muscle Groups", type: "text" },
     { name: "bodyType", label: "Body Type", type: "text" },
+    { name: "categories", label: "Category", type: "text" },
     { name: "difficulty", label: "Difficulty", type: "text" },
     { name: "state", label: "Machine State", type: "text" },
   ];
 
   const textAreas = [
-    { name: "description", label: "Description" },
-    { name: "howToUse", label: "How To Use" },
-    { name: "safetyTips", label: "Safety Tips" },
+    { name: "description", label: "Description", required: true },
+    { name: "howToUse", label: "How To Use", required: true },
+    { name: "safetyTips", label: "Safety Tips", required: false },
   ];
+
+  const renderLabel = (label, required = false) => (
+    <span className={labelClass}>
+      {label}
+      {required ? (
+        <span className="ml-1 text-red-500">*</span>
+      ) : (
+        <span className="ml-2 text-(--gym-subtext) opacity-60">(Optional)</span>
+      )}
+    </span>
+  );
 
   return (
     <div
@@ -137,7 +152,7 @@ const MachineForm = ({ machine, onClose }) => {
             <div className="grid gap-4 sm:grid-cols-2">
               {fields.map((field) => (
                 <label key={field.name}>
-                  <span className={labelClass}>{field.label}</span>
+                  {renderLabel(field.label, field.required)}
 
                   <input
                     type={field.type}
@@ -145,12 +160,18 @@ const MachineForm = ({ machine, onClose }) => {
                     value={formData[field.name]}
                     onChange={handleChange}
                     className={inputClass}
-                    required
+                    placeholder={`Enter ${field.label.toLowerCase()}...`}
+                    required={field.required || false}
                     disabled={field.name === "id" && isEditing}
                   />
                 </label>
               ))}
             </div>
+
+            <p className="mt-3 font-[Barlow] text-xs text-(--gym-subtext)">
+              For Muscle Groups, separate multiple muscles with commas. Example:
+              chest, triceps, shoulders.
+            </p>
           </div>
 
           <div className="h-px bg-(--gym-line)" />
@@ -165,7 +186,7 @@ const MachineForm = ({ machine, onClose }) => {
             <div className="space-y-4">
               {textAreas.map((field) => (
                 <label key={field.name} className="block">
-                  <span className={labelClass}>{field.label}</span>
+                  {renderLabel(field.label, field.required)}
 
                   <textarea
                     name={field.name}
@@ -173,7 +194,7 @@ const MachineForm = ({ machine, onClose }) => {
                     onChange={handleChange}
                     className={`${inputClass} min-h-24 resize-y`}
                     placeholder={`Enter ${field.label.toLowerCase()}...`}
-                    required={field.name !== "safetyTips"}
+                    required={field.required}
                   />
                 </label>
               ))}
@@ -187,6 +208,7 @@ const MachineForm = ({ machine, onClose }) => {
             <h3 className="mb-4 font-[Big_Shoulders_Display] text-xl font-bold uppercase tracking-wide text-(--gym-text)">
               <span className="mr-2 text-[#FF5A1F]">03.</span>
               Equipment Image
+              <span className="ml-1 text-red-500">*</span>
             </h3>
 
             <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-(--gym-line) bg-(--gym-surface) px-5 py-8 text-center transition-all hover:border-[#FF5A1F] hover:bg-[#FF5A1F]/5">
@@ -198,7 +220,7 @@ const MachineForm = ({ machine, onClose }) => {
 
               <span className="font-[Barlow] text-xs text-(--gym-subtext)">
                 {isEditing
-                  ? "Choose a new image to replace the current one"
+                  ? "Choose a new image to replace the current one (optional)"
                   : "Select an image from your device"}
               </span>
 
@@ -211,6 +233,10 @@ const MachineForm = ({ machine, onClose }) => {
               />
             </label>
           </div>
+
+          <p className="font-[Barlow] text-xs text-(--gym-subtext)">
+            <span className="text-red-500">*</span> Required fields
+          </p>
 
           {error && (
             <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 font-[Barlow] text-sm text-red-500">
