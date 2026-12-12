@@ -6,7 +6,7 @@ import AddButton from "./machines/AddButton";
 import AdminMachinesTable from "./machines/AdminMachinesTable";
 import AdminMachinesTableSkeleton from "./machines/AdminMachinesTableSkeleton";
 import MachineForm from "./machines/MachineForm";
-
+import { confirmDialog, showError, showSuccess } from "../../utils/alerts";
 const MachinesManaging = () => {
   const [activeFilter, setActiveFilter] = useState("all");
 
@@ -35,20 +35,22 @@ const MachinesManaging = () => {
 
   // Delete machine
   const handleDelete = async (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this machine?",
-    );
+    const confirmed = await confirmDialog({
+      title: "Delete machine?",
+      text: "This machine will be permanently removed from your inventory.",
+      confirmText: "Delete",
+      danger: true,
+    });
 
     if (!confirmed) return;
 
     try {
       await deleteMachine(id);
+      showSuccess("Machine deleted");
     } catch (error) {
-      console.error("Delete failed:", error);
-      alert(error.message || "Failed to delete machine");
+      showError(error.message || "Failed to delete machine");
     }
   };
-
   // Find the selected filter
   const filter = machineFilters.find((item) => item.value === activeFilter);
 
