@@ -1,4 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import {
   LuLayoutDashboard,
   LuUsers,
@@ -31,6 +32,10 @@ const links = [
 
 export default function AdminSidebar() {
   const { lightMode } = useTheme();
+  const { user, logout } = useAuth();
+
+  const name = user?.name || "Admin";
+  const role = user?.role || "admin";
 
   return (
     <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col border-r border-line bg-bg p-2 lg:w-60 lg:p-3">
@@ -65,23 +70,31 @@ export default function AdminSidebar() {
       </nav>
 
       <div className="flex items-center justify-center gap-3 border-t border-line pt-4 lg:justify-start lg:px-3">
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-bg2 text-xs font-bold text-ink">
-          A
-        </span>
-        <div className="hidden lg:block">
-          <p className="text-sm font-semibold text-ink">Admin</p>
-          <p className="text-xs text-sub">Staff</p>
+        {user?.profileImage ? (
+          <img
+            src={user.profileImage}
+            alt={name}
+            className="size-8 shrink-0 rounded-full object-cover"
+          />
+        ) : (
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-bg2 text-xs font-bold uppercase text-ink">
+            {name[0]}
+          </span>
+        )}
+        <div className="hidden min-w-0 lg:block">
+          <p className="truncate text-sm font-semibold text-ink">{name}</p>
+          <p className="text-xs capitalize text-sub">{role}</p>
         </div>
       </div>
 
-      <Link
-        to="/"
+      <button
+        onClick={logout}
         title="Logout"
-        className="mt-2 flex items-center justify-center gap-3 rounded-lg px-3 py-2.5 text-sm text-sub transition hover:bg-red-500/10 hover:text-red-500 lg:justify-start"
+        className="mt-2 flex w-full items-center justify-center gap-3 rounded-lg px-3 py-2.5 text-sm text-sub transition hover:bg-red-500/10 hover:text-red-500 lg:justify-start"
       >
         <LuLogOut size={18} className="shrink-0" />
         <span className="hidden lg:inline">Logout</span>
-      </Link>
+      </button>
     </aside>
   );
 }

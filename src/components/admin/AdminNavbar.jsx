@@ -2,14 +2,16 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { LuMenu, LuX } from "react-icons/lu";
 import { useTheme } from "../../context/ThemeContext";
+import { useAuth } from "../../context/AuthContext";
 
 export default function AdminNavbar() {
   const { lightMode: isLight, setLightMode } = useTheme();
+  const { user } = useAuth();
   const toggleTheme = () => setLightMode((v) => !v);
   const [open, setOpen] = useState(false);
 
   const closeMenu = () => setOpen(false);
-
+  const name = user?.name || "Admin";
   const outlineBtn =
     "rounded-lg border border-line px-3 py-2 text-xs text-start font-semibold text-ink transition hover:bg-bg2";
 
@@ -37,20 +39,27 @@ export default function AdminNavbar() {
         {isLight ? "Dark" : "Light"}
       </button>
 
-      <span className="grid size-8 place-items-center rounded-full bg-bg2 text-xs font-bold text-ink">
-        A
-      </span>
+      {user?.profileImage ? (
+        <img
+          src={user.profileImage}
+          alt={name}
+          title={name}
+          className="size-8 shrink-0 rounded-full object-cover"
+        />
+      ) : (
+        <span
+          title={name}
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-bg2 text-xs font-bold uppercase text-ink"
+        >
+          {name[0]}
+        </span>
+      )}
     </>
   );
 
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-bg/90 backdrop-blur">
       <div className="flex items-center gap-3 px-4 py-3 sm:px-6">
-        <input
-          placeholder="Search name, phone, or membership no."
-          className="min-w-0 max-w-md flex-1 rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none placeholder:text-sub focus:border-line"
-        />
-
         <div className="ml-auto hidden items-center gap-2 md:flex">
           {actions}
         </div>

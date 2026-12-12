@@ -83,7 +83,7 @@ const AdminDashboard = () => {
             rejected={rejected}
           />
           <RecentActivity items={stats.recentActivity} />
-          <MachinesStatus machines={machines} />
+          <MachinesStatus />
         </div>
       </div>
     </div>

@@ -1,16 +1,21 @@
 import { useTheme } from "../../../context/ThemeContext";
+import { useMachinesData } from "../../../context/MachinesContext";
 import { card, cardLabel, cardTitle } from "./DashboardCard";
 
 const machineLight = "bg-yellow-100 text-yellow-700";
 const machineDark = "bg-yellow-900/50 text-yellow-400";
 
-const MachinesStatus = ({ machines }) => {
+const MachinesStatus = () => {
   const { lightMode } = useTheme();
+  const { machines } = useMachinesData();
   const maintenanceColor = lightMode ? machineLight : machineDark;
+
+  const total = machines.length;
   const working = machines.filter((m) => m.state === "working").length;
   const underMaintenance = machines.filter(
     (m) => m.state === "under maintenance",
   );
+  const pct = (n) => (total ? (n / total) * 100 : 0);
 
   return (
     <section className={card}>
@@ -18,17 +23,12 @@ const MachinesStatus = ({ machines }) => {
       <h2 className={cardTitle}>
         {working} working · {underMaintenance.length} under maintenance
       </h2>
-      <div className="flex h-2 rounded gap-1 overflow-hidden">
-        <div
-          className="bg-green-500"
-          style={{ width: `${(working / machines.length) * 100}%` }}
-        ></div>
+      <div className="flex h-2 gap-1 overflow-hidden rounded">
+        <div className="bg-green-500" style={{ width: `${pct(working)}%` }} />
         <div
           className="bg-yellow-500"
-          style={{
-            width: `${(underMaintenance.length / machines.length) * 100}%`,
-          }}
-        ></div>
+          style={{ width: `${pct(underMaintenance.length)}%` }}
+        />
       </div>
       <ul className="mt-4 space-y-3 text-xs">
         {underMaintenance.map((m) => (
