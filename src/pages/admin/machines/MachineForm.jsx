@@ -1,9 +1,44 @@
 import { useState } from "react";
 import { useMachinesData } from "../../../context/MachinesContext";
 
+// Dropdown options (must match the filters in machineData.js)
+const selectFields = [
+  {
+    name: "bodyType",
+    label: "Body Type",
+    options: ["upper body", "lower body", "core", "full body"],
+  },
+  {
+    name: "categories",
+    label: "Category",
+    options: ["fit", "functional", "cardio"],
+  },
+  {
+    name: "difficulty",
+    label: "Difficulty",
+    options: ["beginner", "intermediate", "advanced"],
+  },
+  {
+    name: "state",
+    label: "Machine State",
+    options: ["working", "under maintenance", "in use"],
+  },
+];
+
+const textFields = [
+  { name: "id", label: "Machine ID", required: true },
+  { name: "name", label: "Machine Name", required: true },
+  { name: "muscle", label: "Muscle Groups", required: false },
+];
+
+const textAreas = [
+  { name: "description", label: "Description", required: true },
+  { name: "howToUse", label: "How To Use", required: true },
+  { name: "safetyTips", label: "Safety Tips", required: false },
+];
+
 const MachineForm = ({ machine, onClose }) => {
   const isEditing = Boolean(machine);
-
   const { addMachine, editMachine } = useMachinesData();
 
   const [formData, setFormData] = useState({
@@ -25,11 +60,7 @@ const MachineForm = ({ machine, onClose }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
@@ -67,22 +98,6 @@ const MachineForm = ({ machine, onClose }) => {
 
   const labelClass =
     "mb-2 block font-[Barlow] text-xs font-bold uppercase tracking-wider text-(--gym-subtext)";
-
-  const fields = [
-    { name: "id", label: "Machine ID", type: "text", required: true },
-    { name: "name", label: "Machine Name", type: "text", required: true },
-    { name: "muscle", label: "Muscle Groups", type: "text" },
-    { name: "bodyType", label: "Body Type", type: "text" },
-    { name: "categories", label: "Category", type: "text" },
-    { name: "difficulty", label: "Difficulty", type: "text" },
-    { name: "state", label: "Machine State", type: "text" },
-  ];
-
-  const textAreas = [
-    { name: "description", label: "Description", required: true },
-    { name: "howToUse", label: "How To Use", required: true },
-    { name: "safetyTips", label: "Safety Tips", required: false },
-  ];
 
   const renderLabel = (label, required = false) => (
     <span className={labelClass}>
@@ -150,20 +165,45 @@ const MachineForm = ({ machine, onClose }) => {
             </h3>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              {fields.map((field) => (
+              {/* Text inputs */}
+              {textFields.map((field) => (
                 <label key={field.name}>
                   {renderLabel(field.label, field.required)}
 
                   <input
-                    type={field.type}
+                    type="text"
                     name={field.name}
                     value={formData[field.name]}
                     onChange={handleChange}
                     className={inputClass}
                     placeholder={`Enter ${field.label.toLowerCase()}...`}
-                    required={field.required || false}
+                    required={field.required}
                     disabled={field.name === "id" && isEditing}
                   />
+                </label>
+              ))}
+
+              {/* Dropdowns (required, so they can't be saved empty) */}
+              {selectFields.map((field) => (
+                <label key={field.name}>
+                  {renderLabel(field.label, true)}
+
+                  <select
+                    name={field.name}
+                    value={formData[field.name]}
+                    onChange={handleChange}
+                    className={`${inputClass} capitalize`}
+                    required
+                  >
+                    <option value="">
+                      Select {field.label.toLowerCase()}...
+                    </option>
+                    {field.options.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
                 </label>
               ))}
             </div>

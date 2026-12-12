@@ -66,8 +66,8 @@ const MachineDescription = () => {
             {/* Machine image */}
             <div className="relative min-h-64 bg-(--gym-surface) sm:min-h-80 lg:min-h-105">
               <img
-                src={machineData.image}
-                alt={machineData.name}
+                src={machineData.image.url}
+                alt={machineData.name.id}
                 className="absolute inset-0 h-full w-full object-cover"
               />
 
