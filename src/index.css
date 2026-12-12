@@ -128,6 +128,75 @@ html {
   text-shadow: var(--nav-shadow);
 }
 
+/* ---------- SweetAlert2 theme ---------- */
+.gymx-popup {
+  border-radius: 1rem;
+  padding: 1.5rem;
+  font-family: Barlow, system-ui, sans-serif;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.gymx-title {
+  font-family: "Big Shoulders Display", Impact, sans-serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.gymx-confirm,
+.gymx-cancel {
+  margin: 0 0.35rem;
+  padding: 0.7rem 1.5rem;
+  border-radius: 0.75rem;
+  font-family: Barlow, system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    filter 0.2s,
+    transform 0.1s;
+}
+
+.gymx-confirm {
+  border: 0;
+  color: #fff;
+  background: linear-gradient(110deg, #ff7a1a, #ff3d2e 55%, #e5214a);
+}
+
+.gymx-confirm.gymx-danger {
+  background: #dc2626;
+}
+
+.gymx-cancel {
+  color: inherit;
+  background: transparent;
+  border: 1px solid rgba(255, 143, 163, 0.4);
+}
+
+.gymx-confirm:hover {
+  filter: brightness(1.1);
+}
+
+.gymx-cancel:hover {
+  background: rgba(255, 143, 163, 0.12);
+}
+
+.gymx-confirm:active,
+.gymx-cancel:active {
+  transform: scale(0.97);
+}
+
+.gymx-toast {
+  padding: 0.75rem 1rem;
+}
+
+.gymx-toast-title {
+  font-family: Barlow, system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
 /* for quick copy and pasting : */
 /* font-[Barlow] */
 /* font-[Anton] */
