@@ -9,6 +9,7 @@ import AttendanceOverview from "./member profile/AttendanceOverview";
 import MemberHomeSkeleton from "./member profile/MemberHomeSkeleton";
 import { confirmDialog, showError, showSuccess } from "../../utils/alerts";
 import { memberData } from "./member profile/memberData";
+import { useAuth } from "../../context/AuthContext";
 
 // turn the user from the backend into the shape the components expect
 const mapUser = (user, prev) => ({
@@ -100,6 +101,7 @@ const MemberHomeContent = ({ userData, editUser, removePhoto }) => {
   const handleRenew = () => {
     // Later: navigate to membership renewal page.
   };
+  const { user, logout } = useAuth();
 
   return (
     <div className="min-h-screen w-full bg-var(--gym-bg) py-6 px-4 sm:px-6 lg:px-8 xl:px-10">
@@ -110,9 +112,12 @@ const MemberHomeContent = ({ userData, editUser, removePhoto }) => {
           onRemovePhoto={handleRemovePhoto}
         />
 
-        <AttendanceOverview attendance={member.attendance} />
-
-        <MemberStats stats={member.stats} />
+        {user?.role === "member" && (
+          <div>
+            <AttendanceOverview attendance={member.attendance} />
+            {/* <MemberStats stats={member.stats} /> */}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-[2.2fr_1fr] gap-4">
           <div className="min-w-0">
@@ -121,14 +126,15 @@ const MemberHomeContent = ({ userData, editUser, removePhoto }) => {
               onSave={handleSaveDetails}
             />
           </div>
-
-          <div className="min-w-0 space-y-4">
-            <MembershipCard
-              membership={member.membership}
-              onRenew={handleRenew}
-            />
-            <RecentVisits visits={member.recentVisits} />
-          </div>
+          {user?.role === "member" && (
+            <div className="min-w-0 space-y-4">
+              <MembershipCard
+                membership={member.membership}
+                onRenew={handleRenew}
+              />
+              {/* <RecentVisits visits={member.recentVisits} /> */}
+            </div>
+          )}
         </div>
       </div>
     </div>

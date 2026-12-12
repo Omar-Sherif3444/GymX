@@ -25,7 +25,7 @@ const MemberLayout = () => {
 
       <div className="flex-1 bg-(--gym-bg)">
         <Routes>
-          <Route index element={<Navigate to="member-home" replace />} />
+          <Route index element={<Navigate to="member-home" />} />
           <Route
             path="member-home"
             element={
