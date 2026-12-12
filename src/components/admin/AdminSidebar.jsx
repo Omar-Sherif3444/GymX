@@ -14,6 +14,8 @@ import {
 import { useTheme } from "../../context/ThemeContext";
 import logoDark from "../../assets/logo-dark.png";
 import logoLight from "../../assets/logo-light.png";
+import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 
 const base = "/admin";
 
@@ -31,6 +33,15 @@ const links = [
 
 export default function AdminSidebar() {
   const { lightMode } = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { user, logout } = useAuth();
+
+  const closeMenu = () => setMenuOpen(false);
+
+  const handleLogout = () => {
+    closeMenu();
+    logout();
+  };
 
   return (
     <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col border-r border-line bg-bg p-2 lg:w-60 lg:p-3">
@@ -75,6 +86,7 @@ export default function AdminSidebar() {
       </div>
 
       <Link
+        onClick={handleLogout}
         to="/"
         title="Logout"
         className="mt-2 flex items-center justify-center gap-3 rounded-lg px-3 py-2.5 text-sm text-sub transition hover:bg-red-500/10 hover:text-red-500 lg:justify-start"

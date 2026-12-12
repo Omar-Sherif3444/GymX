@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
@@ -42,9 +41,7 @@ const MemberNavbar = ({ setLightMode, lightMode }) => {
   return (
     <header>
       <nav className="relative z-50 w-full border-b border-(--gym-line) bg-(--gym-surface) text-(--gym-text) transition-colors duration-300">
-
         <div className="flex items-center justify-between gap-4 px-4 py-4 sm:px-6 md:px-12 transition-colors">
-
           {/* Logo */}
           <div className="flex items-center gap-3">
             <img
@@ -74,18 +71,10 @@ const MemberNavbar = ({ setLightMode, lightMode }) => {
                 Admin Dashboard
               </NavLink>
             )}
-
-            <button
-              onClick={handleLogout}
-              className="relative text-sm font-medium font-[Barlow] transition-colors hover:text-[#FF5A1F]"
-            >
-              Logout
-            </button>
           </div>
 
           {/* Right Side */}
           <div className="flex items-center gap-3 sm:gap-5 md:gap-8">
-
             {/* Theme Toggle */}
             <button
               onClick={() => setLightMode(!lightMode)}
@@ -108,7 +97,12 @@ const MemberNavbar = ({ setLightMode, lightMode }) => {
                 {lightMode ? "DARK MODE" : "LIGHT MODE"}
               </span>
             </button>
-
+            <button
+              onClick={handleLogout}
+              className="relative text-sm font-medium font-[Barlow] transition-colors hover:text-[#FF5A1F]"
+            >
+              Logout
+            </button>
             {/* Hamburger */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
